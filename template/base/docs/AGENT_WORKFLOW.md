@@ -14,7 +14,15 @@ The order matters. Do not let implementation convenience quietly rewrite product
 
 ## Starting From An Idea
 
-The owner starts by describing the product idea in ordinary language. The agent helps clarify purpose, audience, value, boundaries and anti-goals. Once the owner confirms those decisions, the agent records them in `docs/CONCEPTS.md`; the owner does not need to request a filename or edit the document manually. The agent then proactively offers to prepare the first OpenSpec change; implementation still requires the owner's explicit approval.
+The owner starts by describing the product idea in ordinary language. The agent helps clarify purpose, audience, value, boundaries and anti-goals. Once the owner confirms those decisions, the agent writes them into `docs/CONCEPTS.md` on the owner's behalf and proactively offers to prepare the first OpenSpec change.
+
+Prepare that change in this order.
+
+1. Outline the main system components, their responsibilities and interactions, and the key technical decisions needed to connect them.
+2. Record the components, their interactions, and the technical decisions in the first change's `design.md`. Then choose an end-to-end pilot scenario that exercises those interactions.
+3. In `tasks.md`, use the pilot to plan the large blocks in `Фаза 1. Каркас` and specify the scenario's observable expected result and verification method. Follow [Task Design And Handoffs](#task-design-and-handoffs) when writing the tasks.
+
+After the owner reviews the plan and explicitly approves implementation, build the skeleton and run the pilot to verify that the blocks work together. Follow [Work Sequencing](#work-sequencing) and start `Фаза 2. Углубление` after the whole skeleton is built and verified.
 
 ## Switching AI Clients
 

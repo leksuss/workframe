@@ -184,7 +184,7 @@ Open the project in your agent client and say:
 
 > I want to build an app for … Do not write code yet. Help me define its users, problem, value, and boundaries.
 
-After the discussion, the agent records confirmed decisions and offers to prepare the first OpenSpec change. Review the plan and authorize implementation.
+After the discussion, the agent records confirmed decisions and offers to prepare the first OpenSpec change. It documents the main components, their interactions, and key technical decisions in `design.md`, then proposes an end-to-end pilot to verify the skeleton. Review the plan and authorize implementation.
 
 ## Upgrade an existing project
 

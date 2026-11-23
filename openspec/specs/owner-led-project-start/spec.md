@@ -21,3 +21,19 @@ Workframe README files MUST describe a first-project journey in which the owner 
 - **WHEN** the product direction is recorded
 - **THEN** the agent proactively offers to prepare the first OpenSpec change
 - **AND** documentation states that implementation needs explicit approval after the owner reviews its plan
+
+### Requirement: Архитектура и пилот первого OpenSpec
+
+Поставляемый `docs/AGENT_WORKFLOW.md` MUST описывать подготовку первого OpenSpec после согласования концепции продукта. Порядок включает определение архитектуры, её запись в `design.md` и выбор сквозного пилота для проверки взаимодействия компонентов.
+
+#### Scenario: Подготовка первой реализации
+
+- **WHEN** агент готовит первый OpenSpec после согласования концепции
+- **THEN** он определяет основные компоненты, их связи и ключевые технические решения и фиксирует их в `design.md`
+- **AND** затем выбирает сквозной пилот, указывает его ожидаемый результат и способ проверки при планировании каркаса в `tasks.md`
+
+#### Scenario: Проверка каркаса
+
+- **WHEN** владелец явно одобрил реализацию первого OpenSpec
+- **THEN** агент строит каркас и выполняет сквозной пилот, чтобы проверить совместную работу блоков
+- **AND** переходит к «Углублению» после построения и проверки всего каркаса

@@ -148,6 +148,10 @@ Version 0.8.0 defines the form in which verification evidence is stored. Adopt i
 
 Verify that the canonical files report `equal`, that `docs/QUALITY.md` names a generator, format, and directory, and that the directory is ignored by version control.
 
+## Adopting The First OpenSpec Guidance
+
+Copy canonical `docs/AGENT_WORKFLOW.md` whole through the project-local upgrade if the project is preparing its first OpenSpec. The updated `Starting From An Idea` section links architecture decisions in `design.md` to an end-to-end pilot for the skeleton phase. Continue an already approved change using its existing OpenSpec artifacts.
+
 ## Suggested Process
 
 1. Create or switch to a feature branch for the upgrade.

@@ -20,6 +20,8 @@ Use OpenSpec for intentional changes that affect behavior, product experience, i
 
 Do not use OpenSpec for tiny cosmetic changes, typo fixes, dependency bumps, or purely internal cleanup unless they affect documented behavior.
 
+When preparing the first OpenSpec change after the owner confirms a new product concept, outline the main components, their interactions, and the key technical decisions. Record them in `design.md`, then choose an end-to-end pilot scenario that exercises those interactions. Specify its expected result and verification method in the skeleton tasks. After explicit approval to implement, build the skeleton and run the pilot before starting the depth phase.
+
 ## Sequencing
 
 Build a system or a large feature in two phases.

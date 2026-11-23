@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.8.1 - 2026-11-23
+
+- Clarified the first OpenSpec after product concept approval. Record the main components, their interactions, and key technical decisions in `design.md`, then choose an end-to-end pilot to verify the skeleton before the depth phase.
+
 ## 0.8.0 - 2026-10-12
 
 - Added an evidence form rule: version control keeps a summary chosen by the kind of data — check outcome with command, revision, per-stage counts, exit code, and duration; failure excerpts including the first failure; metrics a decision rests on; and the minimum release/certification evidence an independent verifier needs. Verbatim output of passing checks, profiles, reruns, and probe dumps stays outside version control. File size is not the criterion.
