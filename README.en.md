@@ -50,7 +50,7 @@ The cycle uses **OpenSpec**:
 1. **Proposal.** The agent explains what changes and why, and prepares requirements, a technical approach, and tasks.
 2. **Apply.** After your approval, it follows the plan and keeps the documents aligned with actual decisions.
 3. **Verification.** It runs the relevant checks, records results, and compares the outcome with the requirements.
-4. **Archive.** With your authorization, the completed change becomes history and its requirements are merged into the main specifications.
+4. **Archive.** Say “Архивируй” to sync specs, commit the archive, merge into the project’s main branch and safely remove the task branch and temporary worktree.
 
 Each substantial change gets its own Git branch. Small typo fixes do not require the full cycle. OpenSpec documents default to Russian, with technical identifiers kept in English.
 

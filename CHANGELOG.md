@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-04
+
+- Added “Архивируй” as a one-word request to sync and archive the active OpenSpec change, commit it, merge it into the main branch, and safely clean up the local task branch and temporary worktree. Explicitly limited requests retain their scope.
+
 ## 0.8.1 - 2026-11-23
 
 - Clarified the first OpenSpec after product concept approval. Record the main components, their interactions, and key technical decisions in `design.md`, then choose an end-to-end pilot to verify the skeleton before the depth phase.
