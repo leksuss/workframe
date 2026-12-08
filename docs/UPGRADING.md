@@ -84,7 +84,7 @@ Write the OpenSpec artifacts in Russian by default.
 
 - Base rules and workflow documents, checklists, and `openspec/config.yaml` — canonical, and equality with the template is the goal.
 - Workflow skills installed in every project: `.agents/skills/` and the `.codex/`, `.claude/`, `.qwen/` adapters that load them — canonical.
-- Files that arrive only with an optional module the project selected: `.codex/skills/design-orchestration/` with `design-pencil`, `docs/checklists/frontend-quality.md` with `frontend-quality` — canonical when the module is installed.
+- Files that arrive only with an optional module the project selected: `.codex/skills/design-orchestration/` with `design-pencil`, `docs/checklists/frontend-quality.md` with `frontend-quality`, `docs/checklists/agent-interface.md` with `agent-interface` — canonical when the module is installed.
 - `docs/CONCEPTS.md`, `docs/QUALITY.md`, `docs/DEBT.md`, `docs/PROJECT_RULES.md`, and `.project-workframe-version` — the project's own. They are expected to differ.
 
 Do not overwrite project-specific `docs/CONCEPTS.md` with the Workframe template. Use the template only as a reference if the project constitution needs deliberate improvement.
@@ -152,6 +152,14 @@ Verify that the canonical files report `equal`, that `docs/QUALITY.md` names a g
 
 Copy canonical `docs/AGENT_WORKFLOW.md` whole through the project-local upgrade if the project is preparing its first OpenSpec. The updated `Starting From An Idea` section links architecture decisions in `design.md` to an end-to-end pilot for the skeleton phase. Continue an already approved change using its existing OpenSpec artifacts.
 
+## Adopting The Agent Interface Module
+
+If an existing project uses an AI agent as its user-facing interface over a thin database operation dispatcher, adopt `agent-interface` through a project-local `upgrade-workframe-guidance` change:
+
+1. Copy canonical `AGENTS.md` (which adds the conditional trigger) and `template/modules/agent-interface/docs/checklists/agent-interface.md` into `docs/checklists/agent-interface.md`. Do not copy the module's `README.md`.
+2. Add `agent-interface` to the `modules:` field in `.project-workframe-version`.
+3. Declare the project's scenario-run command in project-owned `docs/QUALITY.md`, keeping real operational failures as regression scenarios.
+
 ## Suggested Process
 
 1. Create or switch to a feature branch for the upgrade.
@@ -192,6 +200,7 @@ diff -ru .codex/skills /path/to/workframe/template/modules/agent-skills/.codex/s
 diff -ru .claude/skills /path/to/workframe/template/modules/agent-skills/.claude/skills
 diff -ru .qwen/skills /path/to/workframe/template/modules/agent-skills/.qwen/skills
 diff -ru docs/checklists /path/to/workframe/template/modules/frontend-quality/docs/checklists
+diff -ru docs/checklists /path/to/workframe/template/modules/agent-interface/docs/checklists
 ```
 
 Use these diffs as review material, not as automatic replacement commands.

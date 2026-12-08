@@ -12,11 +12,12 @@ fi
 usage() {
   cat <<'USAGE'
 Usage:
-  scripts/init-project.sh --target /path/to/project [--with design-pencil] [--with frontend-quality]
+  scripts/init-project.sh --target /path/to/project [--with design-pencil] [--with frontend-quality] [--with agent-interface]
 
 Examples:
   scripts/init-project.sh --target ../new-bot
   scripts/init-project.sh --target ../web-app --with design-pencil --with frontend-quality
+  scripts/init-project.sh --target ../ai-service --with agent-interface
 
 Notes:
   - The target directory must already exist.
@@ -76,7 +77,7 @@ if [[ "$MODULE_COUNT" -gt 0 ]]; then
       design-pencil)
         cp -R "$ROOT_DIR/template/modules/$module/.codex" "$TARGET/"
         ;;
-      frontend-quality)
+      frontend-quality|agent-interface)
         cp -R "$ROOT_DIR/template/modules/$module/docs/." "$TARGET/docs/"
         ;;
       *)

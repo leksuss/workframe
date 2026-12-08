@@ -122,6 +122,9 @@ if [[ "$INSTALLED_MODULES" == "unknown" ]]; then
   if [[ -f "$TARGET/docs/checklists/frontend-quality.md" ]]; then
     INSTALLED_MODULES="${INSTALLED_MODULES:+$INSTALLED_MODULES,}frontend-quality"
   fi
+  if [[ -f "$TARGET/docs/checklists/agent-interface.md" ]]; then
+    INSTALLED_MODULES="${INSTALLED_MODULES:+$INSTALLED_MODULES,}agent-interface"
+  fi
 fi
 
 PAYLOAD_ROOTS=("template/base")

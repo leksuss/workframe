@@ -129,6 +129,7 @@ probe_payload_address "$WORKFRAME_ROOT/template/base/AGENTS.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/feature-change.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/release-readiness.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/coherence-audit.md"
+require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/agent-interface.md"
 require_phrase "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md" "requirement → production ownership path"
 require_phrase "$WORKFRAME_ROOT/template/base/docs/QUALITY.md" "release/certification"
 require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "required loopback"
@@ -198,6 +199,32 @@ probe_evidence_form_file "$fresh_target/docs/AGENT_WORKFLOW.md"
 for client in .codex .claude .qwen; do
   require_phrase "$fresh_target/$client/skills/openspec-apply-change/SKILL.md" ".agents/skills/openspec-apply-change/SKILL.md"
 done
+if [[ -e "$fresh_target/docs/checklists/agent-interface.md" ]]; then
+  echo "Default init unexpectedly installed optional agent-interface checklist." >&2
+  exit 1
+fi
+
+# Optional agent-interface module installs only its checklist payload, records
+# itself in the marker, and reports equal in check-workframe-update.sh.
+ai_target="$TEMP_ROOT/agent-interface"
+mkdir -p "$ai_target"
+"$WORKFRAME_ROOT/scripts/init-project.sh" --target "$ai_target" --with agent-interface >/dev/null
+cmp -s "$WORKFRAME_ROOT/template/modules/agent-interface/docs/checklists/agent-interface.md" \
+  "$ai_target/docs/checklists/agent-interface.md" || {
+  echo "agent-interface checklist missing or differs after init." >&2
+  exit 1
+}
+if [[ -e "$ai_target/README.md" ]]; then
+  echo "agent-interface init unexpectedly copied module README.md." >&2
+  exit 1
+fi
+require_phrase "$ai_target/.project-workframe-version" "modules: agent-skills,agent-interface"
+ai_report="$("$WORKFRAME_ROOT/scripts/check-workframe-update.sh" --target "$ai_target")"
+if ! grep -qF "docs/checklists/agent-interface.md: equal" <<< "$ai_report"; then
+  echo "Upgrade check did not report agent-interface checklist as equal." >&2
+  printf '%s\n' "$ai_report" >&2
+  exit 1
+fi
 
 # Model an existing project with local policy. The canonical upgrade procedure
 # copies canonical files whole but skips project-owned documents and the marker.

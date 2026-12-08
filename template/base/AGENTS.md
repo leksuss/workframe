@@ -17,6 +17,7 @@ Read each named file in full before the listed work; a path here is a mandatory 
 - Before declaring a change complete or proposing archive, read `docs/checklists/release-readiness.md` and perform its reconcile and evidence checks.
 - Before a full repository audit, read `docs/checklists/coherence-audit.md`. Start such an audit only when the owner asks or accepts a proposal.
 - Before design, interaction, or frontend work, read `docs/checklists/design-change.md`; if installed, also read `docs/checklists/frontend-quality.md` before handoff.
+- Before designing, changing, or verifying an AI agent interface or its dispatcher contract, if installed, read `docs/checklists/agent-interface.md` in full.
 - When a project workflow skill applies, read the matching canonical `.agents/skills/<name>/SKILL.md` in full. Client-specific skill files are discovery adapters only.
 
 Simple questions and atomic low-risk edits do not require loading unrelated workflow documents.

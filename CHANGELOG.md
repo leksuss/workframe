@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.10.0 - 2026-12-08
+
+- Added optional `--with agent-interface` module (`template/modules/agent-interface/`) with a provider- and stack-neutral `docs/checklists/agent-interface.md` covering three-layer instruction separation, dispatcher contract invariants, and model-parity/trace/DB verification criteria.
+- Added a single-line conditional trigger for `docs/checklists/agent-interface.md` in `template/base/AGENTS.md` within the instruction budget.
+- Added `--with agent-interface` support to `scripts/init-project.sh`, file-based fallback detection to `scripts/check-workframe-update.sh`, smoke/address checks to `scripts/verify-contract-driven-workflow.sh`, and documentation in `README.md`, `README.en.md`, and `docs/UPGRADING.md`.
+
 ## 0.8.1 - 2026-11-23
 
 - Clarified the first OpenSpec after product concept approval. Record the main components, their interactions, and key technical decisions in `design.md`, then choose an end-to-end pilot to verify the skeleton before the depth phase.

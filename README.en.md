@@ -152,6 +152,7 @@ Optional modules:
 
 - `design-pencil` — design artifacts and Pencil workflows. Editing `.pen` files requires an available Pencil MCP; otherwise the agent uses exports and written decisions.
 - `frontend-quality` — additional interface quality checks.
+- `agent-interface` — universal checklist for projects where an AI agent serves as the user interface over a thin database operation dispatcher.
 
 The version and installed modules are recorded in `.project-workframe-version`. An upgrade check compares actual files against templates: equal, changed, or missing, and which release the contents match. Upgrades are separate approved changes. Shared canonical files are copied whole, while project-owned documents and rules are preserved.
 
@@ -175,7 +176,8 @@ Add modules when useful:
 /path/to/workframe/scripts/init-project.sh \
   --target /path/to/my-project \
   --with design-pencil \
-  --with frontend-quality
+  --with frontend-quality \
+  --with agent-interface
 ```
 
 The script copies files into an existing directory and may overwrite files with the same names. Review the result and make the initial commit. For an existing project, read the [adoption and upgrade guide](docs/UPGRADING.md) first.
