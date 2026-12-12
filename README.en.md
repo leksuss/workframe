@@ -4,7 +4,7 @@
 
 Has your AI agent ever started coding before understanding the task? Forgotten earlier decisions in a new chat? Said “done” without checking the scenario you needed? Or put a bug on a “fix later” list and never returned to it?
 
-**Workframe helps bring order to development with AI.** It is a package of rules, instructions, and templates you add to your project. It gives the agent a working process: understand the task, agree on a solution, implement it, verify it, and record the outcome.
+**Workframe is a set of rules, instructions, and templates for building projects where an AI agent serves as the user interface** (as well as other AI-assisted software projects). Added to your repository, it gives the agent a clear working process: understand the task, agree on a solution, implement it, verify it, and record the outcome. Support for agent-interface architecture (three instruction layers, dispatcher contract invariants, and production-model scenario verification) is built in by default; projects without an agent interface can opt out with `--without agent-interface`.
 
 | Before | With Workframe |
 | --- | --- |
@@ -148,11 +148,15 @@ A compact `AGENTS.md` is the primary instruction file. It specifies when to read
 
 The common rules work with agents that can read project files. Entry points are provided for **Codex, Claude Code, Cursor, Qwen Code, and Kimi Code**. A model and a client are different things: models follow the same rules through a supported client. For other clients, configure `AGENTS.md` loading and access to `.agents/skills/` if skills are supported.
 
+Default modules (included automatically):
+
+- `agent-skills` — shared OpenSpec workflow skills and client adapters.
+- `agent-interface` — universal checklist for projects where an AI agent serves as the user interface over a thin database operation dispatcher (three instruction layers, dispatcher contract invariants, and scenario verification criteria). Opt out with `--without agent-interface` for projects without an agent interface.
+
 Optional modules:
 
 - `design-pencil` — design artifacts and Pencil workflows. Editing `.pen` files requires an available Pencil MCP; otherwise the agent uses exports and written decisions.
 - `frontend-quality` — additional interface quality checks.
-- `agent-interface` — universal checklist for projects where an AI agent serves as the user interface over a thin database operation dispatcher.
 
 The version and installed modules are recorded in `.project-workframe-version`. An upgrade check compares actual files against templates: equal, changed, or missing, and which release the contents match. Upgrades are separate approved changes. Shared canonical files are copied whole, while project-owned documents and rules are preserved.
 
@@ -160,7 +164,7 @@ The version and installed modules are recorded in `.project-workframe-version`. 
 
 You need Git, Bash, and an agent environment with the OpenSpec CLI for the change cycle. The installer copies Workframe files; the CLI and project verification tools are installed separately in your environment.
 
-From a local Workframe checkout, run:
+From a local Workframe checkout, run (`agent-skills` and `agent-interface` are included by default):
 
 ```bash
 mkdir /path/to/my-project
@@ -170,14 +174,14 @@ git init /path/to/my-project
   --target /path/to/my-project
 ```
 
-Add modules when useful:
+For a project without an AI agent interface, opt out with `--without agent-interface` and add optional modules when useful:
 
 ```bash
 /path/to/workframe/scripts/init-project.sh \
   --target /path/to/my-project \
+  --without agent-interface \
   --with design-pencil \
-  --with frontend-quality \
-  --with agent-interface
+  --with frontend-quality
 ```
 
 The script copies files into an existing directory and may overwrite files with the same names. Review the result and make the initial commit. For an existing project, read the [adoption and upgrade guide](docs/UPGRADING.md) first.

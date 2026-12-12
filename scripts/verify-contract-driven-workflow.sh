@@ -186,8 +186,8 @@ require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/ope
 "$WORKFRAME_ROOT/scripts/verify-agent-adapters.sh" >/dev/null
 "$WORKFRAME_ROOT/scripts/verify-instruction-budget.sh" >/dev/null
 
-# Fresh installation must deliver the universal skill plus thin client adapters
-# and every addressed checklist used by the contract.
+# Fresh installation must deliver the universal skill plus thin client adapters,
+# every addressed checklist used by the contract, and agent-interface by default.
 fresh_target="$TEMP_ROOT/fresh"
 mkdir -p "$fresh_target"
 "$WORKFRAME_ROOT/scripts/init-project.sh" --target "$fresh_target" >/dev/null
@@ -199,30 +199,113 @@ probe_evidence_form_file "$fresh_target/docs/AGENT_WORKFLOW.md"
 for client in .codex .claude .qwen; do
   require_phrase "$fresh_target/$client/skills/openspec-apply-change/SKILL.md" ".agents/skills/openspec-apply-change/SKILL.md"
 done
-if [[ -e "$fresh_target/docs/checklists/agent-interface.md" ]]; then
-  echo "Default init unexpectedly installed optional agent-interface checklist." >&2
+cmp -s "$WORKFRAME_ROOT/template/modules/agent-interface/docs/checklists/agent-interface.md" \
+  "$fresh_target/docs/checklists/agent-interface.md" || {
+  echo "Default init did not install matching agent-interface checklist." >&2
+  exit 1
+}
+if [[ -e "$fresh_target/README.md" ]]; then
+  echo "Default init unexpectedly copied module README.md." >&2
+  exit 1
+fi
+require_phrase "$fresh_target/.project-workframe-version" "modules: agent-skills,agent-interface"
+ai_report="$("$WORKFRAME_ROOT/scripts/check-workframe-update.sh" --target "$fresh_target")"
+if ! grep -qF "docs/checklists/agent-interface.md: equal" <<< "$ai_report"; then
+  echo "Upgrade check did not report default agent-interface checklist as equal." >&2
+  printf '%s\n' "$ai_report" >&2
   exit 1
 fi
 
-# Optional agent-interface module installs only its checklist payload, records
-# itself in the marker, and reports equal in check-workframe-update.sh.
-ai_target="$TEMP_ROOT/agent-interface"
-mkdir -p "$ai_target"
-"$WORKFRAME_ROOT/scripts/init-project.sh" --target "$ai_target" --with agent-interface >/dev/null
-cmp -s "$WORKFRAME_ROOT/template/modules/agent-interface/docs/checklists/agent-interface.md" \
-  "$ai_target/docs/checklists/agent-interface.md" || {
-  echo "agent-interface checklist missing or differs after init." >&2
-  exit 1
-}
-if [[ -e "$ai_target/README.md" ]]; then
-  echo "agent-interface init unexpectedly copied module README.md." >&2
+# Verify three-layer instruction separation and neutrality in agent-interface checklist.
+ai_checklist="$WORKFRAME_ROOT/template/modules/agent-interface/docs/checklists/agent-interface.md"
+require_phrase "$ai_checklist" "Layer A"
+require_phrase "$ai_checklist" "Layer B"
+require_phrase "$ai_checklist" "Layer C"
+require_phrase "$ai_checklist" "Push, not Pull"
+require_phrase "$ai_checklist" "exploratory runs"
+require_phrase "$ai_checklist" "regression scenarios"
+if grep -qiE 'hermes|deepseek|proxmox|perkflow' \
+  "$WORKFRAME_ROOT/template/modules/agent-interface/README.md" \
+  "$ai_checklist"; then
+  echo "agent-interface module files contain provider/product-specific names." >&2
   exit 1
 fi
-require_phrase "$ai_target/.project-workframe-version" "modules: agent-skills,agent-interface"
-ai_report="$("$WORKFRAME_ROOT/scripts/check-workframe-update.sh" --target "$ai_target")"
-if ! grep -qF "docs/checklists/agent-interface.md: equal" <<< "$ai_report"; then
-  echo "Upgrade check did not report agent-interface checklist as equal." >&2
-  printf '%s\n' "$ai_report" >&2
+
+# Opt-out init (--without agent-interface) omits the checklist and marker entry.
+without_ai_target="$TEMP_ROOT/without-agent-interface"
+mkdir -p "$without_ai_target"
+"$WORKFRAME_ROOT/scripts/init-project.sh" --target "$without_ai_target" --without agent-interface >/dev/null
+if [[ -e "$without_ai_target/docs/checklists/agent-interface.md" ]]; then
+  echo "--without agent-interface unexpectedly installed agent-interface checklist." >&2
+  exit 1
+fi
+if ! grep -qxF "modules: agent-skills" "$without_ai_target/.project-workframe-version"; then
+  echo "--without agent-interface wrote unexpected modules marker." >&2
+  cat "$without_ai_target/.project-workframe-version" >&2
+  exit 1
+fi
+without_ai_report="$("$WORKFRAME_ROOT/scripts/check-workframe-update.sh" --target "$without_ai_target")"
+if grep -qF "docs/checklists/agent-interface.md" <<< "$without_ai_report"; then
+  echo "Upgrade check unexpectedly included agent-interface for --without agent-interface project." >&2
+  printf '%s\n' "$without_ai_report" >&2
+  exit 1
+fi
+if ! grep -Eq '^Summary: [0-9]+ equal, 0 differ, 0 missing\.$' <<< "$without_ai_report"; then
+  echo "Upgrade check failed for --without agent-interface project." >&2
+  printf '%s\n' "$without_ai_report" >&2
+  exit 1
+fi
+
+# Backward-compatible --with agent-interface succeeds without duplicating marker entry.
+compat_ai_target="$TEMP_ROOT/compat-agent-interface"
+mkdir -p "$compat_ai_target"
+"$WORKFRAME_ROOT/scripts/init-project.sh" --target "$compat_ai_target" --with agent-interface >/dev/null
+if ! grep -qxF "modules: agent-skills,agent-interface" "$compat_ai_target/.project-workframe-version"; then
+  echo "--with agent-interface duplicated or altered modules marker." >&2
+  cat "$compat_ai_target/.project-workframe-version" >&2
+  exit 1
+fi
+
+# Hostile CLI flags: unknown --without module and missing value must fail without copying.
+bad_without_target="$TEMP_ROOT/bad-without"
+mkdir -p "$bad_without_target"
+if "$WORKFRAME_ROOT/scripts/init-project.sh" --target "$bad_without_target" --without unknown-module >/dev/null 2>&1; then
+  echo "Unknown --without module unexpectedly succeeded." >&2
+  exit 1
+fi
+if [[ -e "$bad_without_target/AGENTS.md" ]]; then
+  echo "Failed --without invocation unexpectedly copied files into target." >&2
+  exit 1
+fi
+if "$WORKFRAME_ROOT/scripts/init-project.sh" --target "$bad_without_target" --without >/dev/null 2>&1; then
+  echo "Missing --without value unexpectedly succeeded." >&2
+  exit 1
+fi
+
+# Backward compatibility: a v0.10.0 project initialized without agent-interface
+# (modules: agent-skills, or modules: unknown without the file) must not see
+# agent-interface reported as missing on upgrade check.
+legacy_v010_target="$TEMP_ROOT/legacy-v010"
+mkdir -p "$legacy_v010_target"
+"$WORKFRAME_ROOT/scripts/init-project.sh" --target "$legacy_v010_target" --without agent-interface >/dev/null
+sed -i.bak 's/^workframe: .*/workframe: 0.10.0/' "$legacy_v010_target/.project-workframe-version"
+rm -f "$legacy_v010_target/.project-workframe-version.bak"
+legacy_report="$("$WORKFRAME_ROOT/scripts/check-workframe-update.sh" --target "$legacy_v010_target")"
+if grep -qF "docs/checklists/agent-interface.md" <<< "$legacy_report"; then
+  echo "Backward-compatibility regression: v0.10.0 project without agent-interface saw agent-interface in upgrade report." >&2
+  printf '%s\n' "$legacy_report" >&2
+  exit 1
+fi
+if [[ -e "$legacy_v010_target/docs/checklists/agent-interface.md" ]]; then
+  echo "check-workframe-update.sh unexpectedly created agent-interface.md in legacy project." >&2
+  exit 1
+fi
+sed -i.bak '/^modules:/d' "$legacy_v010_target/.project-workframe-version"
+rm -f "$legacy_v010_target/.project-workframe-version.bak"
+legacy_unknown_report="$("$WORKFRAME_ROOT/scripts/check-workframe-update.sh" --target "$legacy_v010_target")"
+if grep -qF "docs/checklists/agent-interface.md" <<< "$legacy_unknown_report"; then
+  echo "Backward-compatibility regression: modules: unknown project without file saw agent-interface." >&2
+  printf '%s\n' "$legacy_unknown_report" >&2
   exit 1
 fi
 
@@ -239,6 +322,7 @@ for relative in "${project_owned[@]}"; do
   cp "$upgrade_target/$relative" "$owned_backup/$relative"
 done
 printf '\nstale canonical fixture\n' >> "$upgrade_target/AGENTS.md"
+printf '\nstale agent-interface fixture\n' >> "$upgrade_target/docs/checklists/agent-interface.md"
 
 while IFS= read -r template_file; do
   relative="${template_file#"$WORKFRAME_ROOT/template/base/"}"
@@ -254,6 +338,7 @@ done < <(find "$WORKFRAME_ROOT/template/base" -type f | sort)
 for payload_dir in .agents .claude .codex .qwen; do
   cp -R "$WORKFRAME_ROOT/template/modules/agent-skills/$payload_dir" "$upgrade_target/"
 done
+cp -R "$WORKFRAME_ROOT/template/modules/agent-interface/docs/." "$upgrade_target/docs/"
 
 for relative in "${project_owned[@]}"; do
   cmp -s "$owned_backup/$relative" "$upgrade_target/$relative" || {

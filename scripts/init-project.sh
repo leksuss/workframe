@@ -12,33 +12,83 @@ fi
 usage() {
   cat <<'USAGE'
 Usage:
-  scripts/init-project.sh --target /path/to/project [--with design-pencil] [--with frontend-quality] [--with agent-interface]
+  scripts/init-project.sh --target /path/to/project [--without agent-interface] [--with design-pencil] [--with frontend-quality]
 
 Examples:
-  scripts/init-project.sh --target ../new-bot
-  scripts/init-project.sh --target ../web-app --with design-pencil --with frontend-quality
-  scripts/init-project.sh --target ../ai-service --with agent-interface
+  scripts/init-project.sh --target ../ai-service
+  scripts/init-project.sh --target ../new-bot --without agent-interface
+  scripts/init-project.sh --target ../web-app --without agent-interface --with design-pencil --with frontend-quality
 
 Notes:
   - The target directory must already exist.
+  - Modules agent-skills and agent-interface are included by default; pass --without agent-interface for projects without an AI agent interface.
+  - --with agent-interface is accepted for backward compatibility.
   - Files are copied with cp -R and may overwrite files with the same names.
   - Review the result before committing.
 USAGE
 }
 
 TARGET=""
-MODULES=()
-MODULE_COUNT=0
+INCLUDE_AGENT_INTERFACE=1
+EXTRA_MODULES=()
+
+add_extra_module() {
+  local candidate="$1"
+  local existing
+  for existing in "${EXTRA_MODULES[@]}"; do
+    if [[ "$existing" == "$candidate" ]]; then
+      return 0
+    fi
+  done
+  EXTRA_MODULES+=("$candidate")
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --target)
-      TARGET="${2:-}"
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "Missing value for --target" >&2
+        usage >&2
+        exit 1
+      fi
+      TARGET="$2"
       shift 2
       ;;
     --with)
-      MODULES+=("${2:-}")
-      MODULE_COUNT=$((MODULE_COUNT + 1))
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "Missing value for --with" >&2
+        usage >&2
+        exit 1
+      fi
+      case "$2" in
+        agent-interface)
+          INCLUDE_AGENT_INTERFACE=1
+          ;;
+        design-pencil|frontend-quality)
+          add_extra_module "$2"
+          ;;
+        *)
+          echo "Unknown module: $2" >&2
+          exit 1
+          ;;
+      esac
+      shift 2
+      ;;
+    --without)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "Missing value for --without" >&2
+        usage >&2
+        exit 1
+      fi
+      case "$2" in
+        agent-interface)
+          INCLUDE_AGENT_INTERFACE=0
+          ;;
+        *)
+          echo "Unknown or non-removable module for --without: $2" >&2
+          exit 1
+          ;;
+      esac
       shift 2
       ;;
     -h|--help)
@@ -47,7 +97,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     *)
       echo "Unknown argument: $1" >&2
-      usage
+      usage >&2
       exit 1
       ;;
   esac
@@ -55,7 +105,7 @@ done
 
 if [[ -z "$TARGET" ]]; then
   echo "Missing --target" >&2
-  usage
+  usage >&2
   exit 1
 fi
 
@@ -71,30 +121,29 @@ for payload_dir in .agents .claude .codex .qwen; do
   cp -R "$ROOT_DIR/template/modules/agent-skills/$payload_dir" "$TARGET/"
 done
 
-if [[ "$MODULE_COUNT" -gt 0 ]]; then
-  for module in "${MODULES[@]}"; do
-    case "$module" in
-      design-pencil)
-        cp -R "$ROOT_DIR/template/modules/$module/.codex" "$TARGET/"
-        ;;
-      frontend-quality|agent-interface)
-        cp -R "$ROOT_DIR/template/modules/$module/docs/." "$TARGET/docs/"
-        ;;
-      *)
-        echo "Unknown module: $module" >&2
-        exit 1
-        ;;
-    esac
-  done
+if [[ "$INCLUDE_AGENT_INTERFACE" -eq 1 ]]; then
+  cp -R "$ROOT_DIR/template/modules/agent-interface/docs/." "$TARGET/docs/"
 fi
+
+for module in "${EXTRA_MODULES[@]}"; do
+  case "$module" in
+    design-pencil)
+      cp -R "$ROOT_DIR/template/modules/$module/.codex" "$TARGET/"
+      ;;
+    frontend-quality)
+      cp -R "$ROOT_DIR/template/modules/$module/docs/." "$TARGET/docs/"
+      ;;
+  esac
+done
 
 if [[ -f "$TARGET/.project-workframe-version" ]]; then
   marker_modules="agent-skills"
-  if [[ "$MODULE_COUNT" -gt 0 ]]; then
-    for module in "${MODULES[@]}"; do
-      marker_modules+=",$module"
-    done
+  if [[ "$INCLUDE_AGENT_INTERFACE" -eq 1 ]]; then
+    marker_modules+=",agent-interface"
   fi
+  for module in "${EXTRA_MODULES[@]}"; do
+    marker_modules+=",$module"
+  done
   sed -i.bak "s/workframe: VERSION/workframe: $WORKFRAME_VERSION/" "$TARGET/.project-workframe-version"
   sed -i.bak "s/modules: MODULES/modules: $marker_modules/" "$TARGET/.project-workframe-version"
   rm -f "$TARGET/.project-workframe-version.bak"

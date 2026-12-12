@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.11.0 - 2026-12-12
+
+- Made `agent-interface` enabled by default in `scripts/init-project.sh` and added `--without agent-interface` for projects without an AI agent interface, while keeping `--with agent-interface` accepted as an idempotent compatibility flag and preserving backward compatibility for existing `v0.10.0` projects without the module during `scripts/check-workframe-update.sh`.
+- Expanded `openspec/specs/agent-interface-module/spec.md` and `template/modules/agent-interface/docs/checklists/agent-interface.md` with the complete three-layer interface instruction model (Layer A: backend `--help`/`schema`/actionable errors instead of `.md` duplication; Layer B: concise read-only Git constitution `SOUL.md` vs on-demand multi-step SOP `SKILL.md`; Layer C: database-backed user preferences/rules with Push-not-Pull delivery and confirmed writes) plus integrated bundle verification across exploratory and regression modes.
+- Updated `README.md`, `README.en.md`, `template/modules/agent-interface/README.md`, `docs/UPGRADING.md`, and `scripts/verify-contract-driven-workflow.sh` to reflect agent-interface-first positioning and test default, opt-out, compatibility, hostile CLI, and legacy-upgrade fixtures.
+
 ## 0.10.0 - 2026-12-08
 
 - Added optional `--with agent-interface` module (`template/modules/agent-interface/`) with a provider- and stack-neutral `docs/checklists/agent-interface.md` covering three-layer instruction separation, dispatcher contract invariants, and model-parity/trace/DB verification criteria.
