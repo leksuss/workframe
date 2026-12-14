@@ -2,218 +2,244 @@
 
 [Русский](README.md)
 
-Has your AI agent ever started coding before understanding the task? Forgotten earlier decisions in a new chat? Said “done” without checking the scenario you needed? Or put a bug on a “fix later” list and never returned to it?
+**Workframe helps you start a new project quickly and build it with AI using clear, simple rules.**
 
-**Workframe is a set of rules, instructions, and templates for building projects where an AI agent serves as the user interface** (as well as other AI-assisted software projects). Added to your repository, it gives the agent a clear working process: understand the task, agree on a solution, implement it, verify it, and record the outcome. Support for agent-interface architecture (three instruction layers, dispatcher contract invariants, and production-model scenario verification) is built in by default; projects without an agent interface can opt out with `--without agent-interface`.
+The core idea is straightforward: many services no longer need screens full of buttons and input forms. **Instead of a coded frontend, a chat agent talks to the user** and works with the database through a small, safe layer of allowed commands. If a web page exists at all, it stays a simple read-only view.
 
-| Before | With Workframe |
+For a project like that to stay healthy past week two, you need order in two places:
+
+- the **chat agent inside your product** must not make up numbers, save guesses before the user agrees, or mess up its own instruction files;
+- the **coding agent building the project** must not jump into edits without a plan, forget earlier decisions in the next chat, or say “done” before testing a real conversation.
+
+Workframe drops a ready-made set of rules into your repository for both jobs. If you are building a regular website or tool without a chat agent inside, you can turn the agent-interface rules off with a single flag: `--without agent-interface`.
+
+| Without rules | With Workframe |
 | --- | --- |
-| The agent jumps straight into code | It clarifies the task and proposes a plan |
-| Decisions stay in chat | Agreements live alongside the code |
-| A new chat starts almost from scratch | The agent reads the goals, plan, and recorded decisions |
-| “Done” means “code written” | Completion requires verification results |
-| Bugs and improvements disappear | A backlog and durable register keep them visible |
-| Code and documentation drift apart | Changes end with reconciliation; a separate audit checks the project |
+| Every instruction is crammed into one giant prompt | Three clear places: command hints in code, dialogue rules in Git, user habits in the DB |
+| The chat agent puts `0` at random and saves too early | Unknown values stay `null`, and writes happen only after confirmation |
+| Unit tests pass, yet the live chat agent gets confused | Scenarios run on the real chat model and check both the call log and the DB |
+| The coding agent jumps into code and forgets everything next chat | Plan first, code second; goals and decisions live in project files |
+| “Done” means “code written”, and small bugs get lost | A task closes only after checks pass, and deferred ideas go to a debt list |
+| Code and docs slowly start saying different things | Every task ends with a quick check, plus a full-project review when needed |
 
-Workframe works with new and existing projects. You describe the task in ordinary language, make product decisions, and authorize important actions. The agent follows instructions stored in the repository. Compliance depends on the model and client: Workframe makes work easier to inspect, but cannot guarantee an error-free agent.
+Workframe is not tied to any AI provider, model, client, or programming language. You talk about your project in plain words and make the decisions, while the AI reads the files in your repository. Rules will not make an AI flawless, but they make its work easy to steer and verify.
 
-## 1. Design: from purpose to code
-
-### The idea
-
-Development involves three different questions: why the product exists, how it should be built, and what to implement now. Implementation should follow technical decisions, which should follow the product's goals.
-
-![Implementation rests on architecture, which rests on product concepts](docs/images/readme/layers.en.svg)
-
-Suppose a notes app must work offline. That is a product decision. It leads to a technical choice: store notes on the device. Only then comes the code that saves a note. Saving exclusively through a server would violate the original goal, even if that code ran without errors.
-
-### In Workframe
-
-- `docs/CONCEPTS.md` holds the purpose, audience, value, principles, and boundaries. The agent helps define them, records them after confirmation, and reads them before substantial changes. It cannot rewrite the goals on its own.
-- An OpenSpec change's `design.md` records technical decisions: the structure of the solution, technologies, and trade-offs.
-- Requirements and tasks define the implementation's expected outcome. Project-specific rules live in `docs/PROJECT_RULES.md`; verification commands live in `docs/QUALITY.md`.
-
-These are layers of decision-making, not a rule that code always outranks documents. When code conflicts with requirements and resolving the mismatch means choosing the desired behavior, the agent asks the owner.
-
-## 2. Changes: agree first, then build
+## 1. The project pyramid: from foundation to daily tasks
 
 ### The idea
 
-A substantial task is easier to steer when its intention, implementation, and outcome are visible separately. A plan helps you catch the wrong direction before the agent rewrites half the project.
+A solid project is built from the bottom up, like a pyramid. At the bottom sits the foundation: why the product exists and which core rules must never be broken. That base rarely changes. Above it sit your technical choices — database, language, and how commands work. At the very top are the concrete tasks you are building today.
 
-![Change cycle: proposal, approval, implementation, verification, archive](docs/images/readme/cycle.en.svg)
+![Project pyramid: daily tasks rest on technical choices, which rest on core product principles](docs/images/readme/layers.en.svg)
 
-### In Workframe
+Suppose you are building a personal finance assistant. Your foundation states one non-negotiable rule: the agent saves typing, but never makes up money figures for the user. From that rule comes a technical choice: the agent never touches the database directly — it calls allowed commands where an unknown balance is stored as `null`. Only on top of that do you build specific commands for deposits or expenses. If a coding agent quietly defaults missing amounts to `0` for convenience, it breaks the foundation of the product, even if the code runs without errors.
 
-The cycle uses **OpenSpec**:
+### How Workframe sets this up
 
-1. **Proposal.** The agent explains what changes and why, and prepares requirements, a technical approach, and tasks.
-2. **Apply.** After your approval, it follows the plan and keeps the documents aligned with actual decisions.
-3. **Verification.** It runs the relevant checks, records results, and compares the outcome with the requirements.
-4. **Archive.** With your authorization, the completed change becomes history and its requirements are merged into the main specifications.
+- `docs/CONCEPTS.md` is the foundation: who the product is for, why it matters, and what it must never do. At the start, the agent helps you phrase it, writes it down once you agree, and re-reads it before major work. The agent is never allowed to change this file on its own.
+- `design.md` inside the current task describes technical choices and architecture.
+- Requirements and task lists define today's concrete work. Local project habits live in `docs/PROJECT_RULES.md`, and test commands live in `docs/QUALITY.md`.
 
-Each substantial change gets its own Git branch. Small typo fixes do not require the full cycle. OpenSpec documents default to Russian, with technical identifiers kept in English.
+If the code ever disagrees with the requirements, the agent does not quietly rewrite the docs to match a bug — it asks you how the product should behave.
 
-Large tasks have two phases: first a minimal working system from end to end, then deeper work on individual parts. The agent follows tasks in order and adds extra improvements to the backlog. Defects that block the next step are fixed immediately.
-
-## 3. Verification: what “done” means
+## 2. A chat agent instead of a frontend: three places for instructions
 
 ### The idea
 
-Written code does not prove a task is solved. Each important requirement needs a check for the behavior actually promised. Rejecting an incorrect password, for example, does not prove that a correct password allows someone to sign in.
+When a chat agent talks to the user, its instructions do the job of UI code. Trouble starts when people call everything “a prompt” and mix three different things in one place:
 
-![From a requirement to a verified outcome](docs/images/readme/checks.en.svg)
+- command fields and flags get copied into `.md` files — a week later the code changes, and the text is wrong;
+- the live agent edits its own skill files on the server, piling up workarounds instead of fixing a broken check in backend code;
+- a user's personal habits get written into project files — wiped out on the next deploy, or hidden in a side table that a fast chat model forgets to check.
 
-### In Workframe
+![Three instruction layers: command mechanics in code, dialogue rules in Git, user preferences in the DB](docs/images/readme/agent-interface.en.svg)
 
-The agent chooses checks for the project's technologies and risks: tests, linters, type checks, builds, and manual scenarios. Commands, triggers, and limitations go into `docs/QUALITY.md`. When a new technology is introduced, the same change revisits this pipeline.
+### How Workframe sets this up
 
-- **Blocking checks** must pass before completion unless the owner explicitly accepts a documented exception.
-- **Advisory checks** still require review: the agent confirms an issue, explains a false positive, or records a deferral.
-- **Run results** distinguish passed, failed, skipped, and unavailable. A skipped check is not a pass.
+By default, your project gets `docs/checklists/agent-interface.md`. The main rules file (`AGENTS.md`) tells the coding agent to read that checklist in full whenever it changes backend commands or chat-agent instructions.
 
-A checked task means its declared verification method ran and the result was recorded. If a test fails and then passes, the agent preserves the first failure, investigates it, and reruns the full blocking gate.
+**Instructions are split into three clean layers:**
 
-Verification depth follows risk. A small edit needs a simple outcome check. Permissions, secrets, external requests, storage, and other sensitive areas require failure and bypass scenarios. Each field of untrusted data used in a decision gets a relevant hostile case; a protective test is also run with its guard removed to show that it detects the missing protection.
+1. **Command mechanics and helpful errors — in backend code.** Which commands exist, which fields are required, and what to do when something is wrong — all of that lives right in the command layer (`--help`, `schema`, and error replies). A good error tells the agent its exact next step: which field is missing, what format is expected, and which command to call first. None of this is copied into `.md` prompts, so it never drifts from code and never bloats memory up front.
+2. **Rules for talking to people — in Git files (read-only).** Only human-dialogue behavior that data schemas cannot express belongs here:
+   - a *short main file* (such as `SOUL.md`, 15–30 lines, always in view) sets the agent's role, entry point (`<app> --help`), and hard rules: never write `0` for an unknown value, never save guesses before the user agrees, and after saving, re-read the record and briefly report what was saved and what still needs clarifying;
+   - *step-by-step guides* (such as `SKILL.md`, loaded only when needed) are reserved for multi-step conversations where order matters; simple one-step commands do not need their own skills.
+   On the server, the live agent never edits these files. If it wants to write down a “workaround” in a skill, that is a signal to fix the backend command or error message instead.
+3. **User habits and notes — in the database (sent right with the data).** Personal preferences, notes on accounts or clients, and custom rules live in the service's database, so they are included in backups and visible in any web view. And delivery follows one key rule — **send it right away, don't wait to be asked** (*Push, not Pull*): fast chat models regularly forget to query a separate rules table, so the backend attaches relevant notes and preferences directly inside the JSON reply of the read command the agent already called. Saving or changing a rule happens only through a dedicated command after the user agrees.
 
-Before completion, the agent reviews the requirements, code, and results afresh. High-risk changes use another agent, model, or separate context for independent review. Release or certification work also independently verifies saved evidence and binds it to the exact code revision; merely rereading the diff is insufficient.
+**Rules for the command layer itself:**
 
-The repository receives a summary of each check, not its raw output: command, code revision, counts, exit code, failure excerpts, and the metrics a decision rests on. Success is recorded explicitly. Full logs and profiles stay in a local directory outside version control until the change is archived.
+- one consistent format: JSON in, JSON out (`stdin → stdout`);
+- repeating a save command does not create duplicates;
+- unknown or missing values use explicit `null` — never `0`, an empty string, or a fake date;
+- read commands (used while talking things through) are strictly separate from write commands (used only for confirmed facts).
 
-## 4. Context: continue in another chat
-
-### The idea
-
-Chat is useful for discussion, but decisions need a durable home. The next agent needs accessible records of the goals, current work, and verification results.
-
-![Agents hand work over through project files](docs/images/readme/context.en.svg)
-
-### In Workframe
-
-An incoming agent reads the rules, Git state, and active OpenSpec change before working. Goals live in `docs/CONCEPTS.md`, tasks and decisions in change artifacts, and checks in recorded results and `docs/QUALITY.md`.
-
-You can continue in another client or ask another agent to review the work. Handoffs must be sequential: multiple agents must not edit the same working directory concurrently.
-
-The rules also require preserving your uncommitted changes. Discarding work, rewriting history, merging, publishing, and other consequential actions require the corresponding authorization.
-
-## 5. Backlog: deferred work should stay visible
+## 3. Development steps: propose → build → close
 
 ### The idea
 
-Not every improvement belongs in the current task. But “later” needs an address, and recording a new bug should not turn unfinished work into a completed task.
+Big changes stay calm and predictable when the coding agent does not immediately edit ten files at once, but follows simple steps: bring a short plan first, write and test the code after you approve, and close the task cleanly at the end.
 
-![Deferred improvements move from the backlog to a durable register and a future plan](docs/images/readme/debt.en.svg)
+![Task steps: proposal, approval, build and verify, archive](docs/images/readme/cycle.en.svg)
 
-### In Workframe
+### How Workframe sets this up
 
-Improvements for the current change live in the depth phase of its `tasks.md`. Before archive, unfinished work moves into `docs/DEBT.md`, a durable register of divergences and technical debt. Entries have locations, possible resolutions, and statuses. Before a new proposal, the agent checks relevant open entries and offers to include them.
+Non-trivial tasks run through **OpenSpec**:
 
-Regressions introduced by the current change have a separate condition: fix and verify them before acceptance, or obtain an explicit owner decision permitting deferral with documented consequences. A DEBT entry, `accepted` status, future task, or advisory label does not grant that permission on its own.
+1. **Proposal.** The agent briefly explains what is changing and why, sketches the technical approach (`design.md`), and lists concrete steps (`tasks.md`).
+2. **Apply.** Once you say go, the agent works through the steps in order and keeps the plan updated if you decide to adjust something along the way.
+3. **Verify.** The agent runs automated checks and live scenarios, writes down what happened, and compares the result against the plan.
+4. **Archive.** On your say-so, the completed task moves into the archive and any new product rules are saved into the main specs.
 
-## 6. Audit: look at the whole project
+Each substantial task gets its own Git branch, `feature/<change-id>`. Tiny typo fixes skip the ceremony. Working OpenSpec notes default to Russian while keeping filenames, commands, and code names in English.
 
-### The idea
+A new product or big feature is built in two passes. First comes a **thin end-to-end skeleton** across all parts, tested on one real scenario from start to finish. Only after the whole chain works does the agent **deepen** individual pieces. Extra polish ideas noticed along the way are parked in the second pass so today's step stays focused.
 
-Even careful changes accumulate drift: instructions become outdated, links break, and two documents describe the same thing differently. Checks for one feature do not reveal the entire picture.
-
-![Change reconciliation and project audits lead to repairs or owner decisions](docs/images/readme/audit.en.svg)
-
-### In Workframe
-
-Before proposing archive, the agent reconciles the affected artifacts: requirements, code, verification results, unfinished placeholders, references to removed parts, and deferred work.
-
-At your request, a separate **coherence audit** examines seven areas:
-
-1. Links and paths.
-2. Unfinished placeholders.
-3. Declared versus actual contents.
-4. Code versus specifications.
-5. Duplication and contradictions.
-6. Potentially unused artifacts.
-7. Structure and refactoring needs.
-
-The agent fixes objective mechanical errors. Semantic contradictions and structural issues are recorded for the owner's decision. A file with no incoming references is not automatically safe to delete. History in `openspec/changes/archive/` is never rewritten. Audits scale down for small projects; the first three areas remain required.
-
-## 7. Connecting rules and upgrading
+## 4. Verification: why “code written” is not “done”
 
 ### The idea
 
-Shared working practices should travel between projects while each project keeps its own goals, commands, and constraints. Detailed instructions should be loaded when the agent needs them.
+Code that runs without crashing still might not solve the user's task. That is doubly true when your interface is a chat agent: a powerful coding model can figure out how to work around an awkward command, while the faster model running in production gets stuck in a loop on the exact same spot.
 
-![Core rules route to relevant instructions; upgrades go through owner review](docs/images/readme/rules.en.svg)
+![Verification chain: requirement, code, check, recorded outcome](docs/images/readme/checks.en.svg)
 
-### In Workframe
+### How Workframe sets this up
 
-A compact `AGENTS.md` is the primary instruction file. It specifies when to read a detailed workflow, checklist, or skill, reducing the text loaded for every request. Each shipped instruction file is addressed by another shipped rule.
+All project check commands live in `docs/QUALITY.md`. A step in the plan is checked off only after its test actually ran and produced a clear result.
 
-The common rules work with agents that can read project files. Entry points are provided for **Codex, Claude Code, Cursor, Qwen Code, and Kimi Code**. A model and a client are different things: models follow the same rules through a supported client. For other clients, configure `AGENTS.md` loading and access to `.agents/skills/` if skills are supported.
+**How a chat-agent interface is tested:**
 
-Default modules (included automatically):
+- **Same model as production.** You test the whole working bundle together — dialogue rules, skills, `--help` hints, and backend replies — running on the exact chat model that talks to users in production.
+- **Call log and database state, not just a polite reply.** In chat, an agent can cheerfully say “all saved!” even after hitting five errors in a row or writing the wrong field. Verification inspects the raw log of command calls (checking for blind retries or writes before confirmation) alongside the final rows in the database.
+- **Messy trial chats plus saved regression tests.** While building, the coding agent tests conversations using casual, incomplete phrases; whenever a real mistake happens in daily use, it becomes a permanent scenario test.
 
-- `agent-skills` — shared OpenSpec workflow skills and client adapters.
-- `agent-interface` — universal checklist for projects where an AI agent serves as the user interface over a thin database operation dispatcher (three instruction layers, dispatcher contract invariants, and scenario verification criteria). Opt out with `--without agent-interface` for projects without an agent interface.
+**General check rules:**
 
-Optional modules:
+- required checks must pass; if a check cannot be run, the agent reports that honestly instead of counting it as green;
+- if a test fails once and passes on a retry, the first failure is kept — the agent finds out why before re-running the full set;
+- around sensitive areas (permissions, secrets, money, saved data, external calls), bad-input tests are added — and checked with the guard temporarily removed to prove the test actually catches a missing check;
+- to keep Git clean, only a short summary (command, code version, counts, outcome) is committed, while long raw logs stay in a local ignored folder until the task closes.
 
-- `design-pencil` — design artifacts and Pencil workflows. Editing `.pen` files requires an available Pencil MCP; otherwise the agent uses exports and written decisions.
-- `frontend-quality` — additional interface quality checks.
+## 5. Memory across chats: pick up anywhere
 
-The version and installed modules are recorded in `.project-workframe-version`. An upgrade check compares actual files against templates: equal, changed, or missing, and which release the contents match. Upgrades are separate approved changes. Shared canonical files are copied whole, while project-owned documents and rules are preserved.
+### The idea
 
-## Start a new project
+Chat history scrolls away fast. Whether you open a fresh chat window tomorrow or bring in another agent for review, it should understand the project from its files in a minute — without making you explain everything from scratch.
 
-You need Git, Bash, and an agent environment with the OpenSpec CLI for the change cycle. The installer copies Workframe files; the CLI and project verification tools are installed separately in your environment.
+![Passing context between agents through repository files](docs/images/readme/context.en.svg)
 
-From a local Workframe checkout, run (`agent-skills` and `agent-interface` are included by default):
+### How Workframe sets this up
+
+At the start of a session, the agent checks Git status, the current branch, and any active OpenSpec task. It reads product goals from `docs/CONCEPTS.md`, local rules from `docs/PROJECT_RULES.md`, the current plan and test summaries from the task folder, and check commands from `docs/QUALITY.md`.
+
+You can start a feature in one AI client, continue in another, and hand final review to a third model (just avoid letting two agents edit the same folder at the same time). Your own uncommitted edits are always treated as yours and kept safe; deleting files, rewriting Git history, merging branches, tagging, or publishing always require your clear permission.
+
+## 6. Deferred ideas: nothing disappears, and bugs cannot hide
+
+### The idea
+
+Good ideas for later do not have to be built today — they just need a reliable home so they do not vanish when a chat closes. At the same time, if today's edit broke something that used to work, logging a note for “someday” is not an excuse to ship the bug.
+
+![Deferred ideas move from the current task into a permanent debt list and future plans](docs/images/readme/debt.en.svg)
+
+### How Workframe sets this up
+
+Nice-to-have improvements noticed mid-task go into the second phase of the current task list. Anything you choose not to finish before closing the task moves into `docs/DEBT.md` — a permanent list of deferred work and open questions. Next time you plan work in that area, the agent checks `docs/DEBT.md` and offers to tackle matching items.
+
+Fresh breakage caused by the current task follows a stricter rule: fix it and re-test before closing, unless you explicitly decide to defer it with the trade-offs written down.
+
+## 7. Project checkup: clean up accumulated drift
+
+### The idea
+
+Over months of work, small mismatches quietly pile up: a link points to a moved file, a doc lags behind a command change, or two files explain the same rule differently. Single-feature tests never look at the whole picture.
+
+![Task check before closing plus an on-demand full-project review](docs/images/readme/audit.en.svg)
+
+### How Workframe sets this up
+
+Before closing any task, the agent does a quick check over the files it touched: making sure code matches specs, test summaries are recorded, no `TODO` placeholders remain, and leftover backlog items were moved.
+
+Whenever you want a broader look, you can ask for a full **coherence audit** across the repository — from broken links and unfinished stubs to mismatches between code, specs, and docs. Obvious mechanical typos get fixed right away; real questions about product behavior are logged in `docs/DEBT.md` for you to decide. Past tasks in `openspec/changes/archive/` stay untouched as project history.
+
+## 8. How rules load and upgrade
+
+### The idea
+
+It is great to carry the same working habits from project to project — as long as those rules do not eat up half the AI's memory on every simple question, and new template releases never rewrite your existing projects behind your back.
+
+![A short entry file points to detailed guides; upgrades go through your review](docs/images/readme/rules.en.svg)
+
+### How Workframe sets this up
+
+The main `AGENTS.md` file is kept deliberately short. It holds only safety boundaries and pointers telling the agent which guide or checklist to open when planning, testing, or working on the chat interface.
+
+Any AI client that reads project files can use these rules, and ready-made entry files are included for **Codex, Claude Code, Cursor, Qwen Code, and Kimi Code**.
+
+**Included by default:**
+
+- `agent-skills` — OpenSpec step-by-step skills plus thin wrappers for supported clients.
+- `agent-interface` — the checklist for chat-agent projects: three instruction layers, safe database command rules, and live model checks. Turn it off with `--without agent-interface` if your project has no chat agent.
+
+**Optional add-ons (`--with`):**
+
+- `design-pencil` — structured design notes and Pencil file support.
+- `frontend-quality` — a web UI quality checklist before handoff.
+
+The template version and installed modules are saved in `.project-workframe-version`. An upgrade check compares template files byte-for-byte while leaving your own project documents (`docs/CONCEPTS.md`, `docs/QUALITY.md`, `docs/DEBT.md`, `docs/PROJECT_RULES.md`) alone. Older projects created without `agent-interface` never get extra files forced on them during an upgrade.
+
+## Quick start for a new project
+
+You will need Git, Bash, and an AI agent client (plus the OpenSpec CLI and your stack's test tools when working through tasks).
+
+Start a project with a chat agent as its interface (everything needed is enabled by default):
 
 ```bash
-mkdir /path/to/my-project
-git init /path/to/my-project
+mkdir /path/to/my-service
+git init /path/to/my-service
 
 /path/to/workframe/scripts/init-project.sh \
-  --target /path/to/my-project
+  --target /path/to/my-service
 ```
 
-For a project without an AI agent interface, opt out with `--without agent-interface` and add optional modules when useful:
+If you are building a traditional web app without a chat agent inside, turn `agent-interface` off and add design or frontend checklists if useful:
 
 ```bash
 /path/to/workframe/scripts/init-project.sh \
-  --target /path/to/my-project \
+  --target /path/to/my-web-app \
   --without agent-interface \
   --with design-pencil \
   --with frontend-quality
 ```
 
-The script copies files into an existing directory and may overwrite files with the same names. Review the result and make the initial commit. For an existing project, read the [adoption and upgrade guide](docs/UPGRADING.md) first.
+The script copies the starter files into your folder. Check `git status` and make your first commit (if you are adding Workframe to an existing project, read [docs/UPGRADING.md](docs/UPGRADING.md) first). Then open the folder in your AI client and say in plain words:
 
-Open the project in your agent client and say:
+> I want to build a service for … where a chat agent talks to the user instead of input forms and works with the database through a small layer of allowed commands. Do not write code yet. Help me define who it is for, the main value, which commands are allowed, and what the agent must never do.
 
-> I want to build an app for … Do not write code yet. Help me define its users, problem, value, and boundaries.
+The agent will help sharpen the idea, save the foundation in `docs/CONCEPTS.md`, and propose the first task plan: outlining the architecture, database commands, and one end-to-end test conversation for the initial skeleton. Approve the plan, and start building.
 
-After the discussion, the agent records confirmed decisions and offers to prepare the first OpenSpec change. It documents the main components, their interactions, and key technical decisions in `design.md`, then proposes an end-to-end pilot to verify the skeleton. Review the plan and authorize implementation.
+## Upgrading rules in an existing project
 
-## Upgrade an existing project
-
-First, get a report without changing files:
+First, run a read-only check (this never changes files in your project):
 
 ```bash
 /path/to/workframe/scripts/check-workframe-update.sh --target /path/to/project
 ```
 
-Then ask the agent to prepare `upgrade-workframe-guidance`, review the report, and apply the relevant updates. It should preserve `docs/CONCEPTS.md`, `docs/QUALITY.md`, `docs/DEBT.md`, and `docs/PROJECT_RULES.md`, verify the result, and update the version marker. Details: [docs/UPGRADING.md](docs/UPGRADING.md).
+It prints your current version, the latest template version, what changed, and which template files differ. Next, ask an agent inside that project to create an `upgrade-workframe-guidance` task, copy updated shared files whole, keep your `docs/CONCEPTS.md`, `docs/QUALITY.md`, `docs/DEBT.md`, and `docs/PROJECT_RULES.md` intact, run checks, and update `.project-workframe-version`. See [docs/UPGRADING.md](docs/UPGRADING.md) for details.
 
-## Repository contents
+## What is in this repository
 
-| Path | Purpose |
+| Folder | What it holds |
 | --- | --- |
-| `template/base/` | Required files delivered to a project |
-| `template/modules/` | Shared skills and optional modules |
-| `source/` | Neutral source rules and client notes |
-| `examples/` | Adaptation examples; not copied automatically |
-| `scripts/` | Installation, version comparison, and Workframe checks |
-| `docs/` | Workframe's own documentation |
-| `openspec/` | Workframe requirements and development history |
+| `template/base/` | Core rule files copied into every new project |
+| `template/modules/` | Default modules (`agent-skills`, `agent-interface`) and optional add-ons (`design-pencil`, `frontend-quality`) |
+| `source/` | Shared source rules and setup notes for different AI clients |
+| `examples/` | Sample adaptation notes for common project types (not copied automatically) |
+| `scripts/` | Scripts to initialize a project, check upgrades, and verify Workframe itself |
+| `docs/` | Workframe's own docs, upgrade guide, and README diagrams |
+| `openspec/` | Active specs and archived history of Workframe's own development |
 
-In a generated project, the main entry points are `AGENTS.md`, `docs/AGENT_WORKFLOW.md`, project documents, and `docs/checklists/`. Shared skills live in `.agents/skills/`, with client adapters in `.codex/skills/`, `.claude/skills/`, and `.qwen/skills/`; `CLAUDE.md` routes Claude Code to the common rules.
+In a generated project, the main entry files are `AGENTS.md` (plus `CLAUDE.md` for Claude Code), `docs/AGENT_WORKFLOW.md`, your project docs under `docs/`, and checklists in `docs/checklists/`, including `docs/checklists/agent-interface.md`. OpenSpec skills live in `.agents/skills/`, with short client wrappers in `.codex/skills/`, `.claude/skills/`, and `.qwen/skills/`.
 
-The current version is in [VERSION](VERSION), with history in [CHANGELOG.md](CHANGELOG.md). Workframe uses SemVer: PATCH for compatible fixes, MINOR for compatible capabilities, and MAJOR for incompatible changes. Releases receive annotated Git tags.
+The current version is in [VERSION](VERSION) and release history is in [CHANGELOG.md](CHANGELOG.md). Versioning follows SemVer (`PATCH` for compatible fixes and wording improvements, `MINOR` for compatible new capabilities, `MAJOR` for breaking changes to core rules), with an annotated Git tag on every release.

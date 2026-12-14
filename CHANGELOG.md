@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.11.1 - 2026-12-14
+
+- Rewrote `README.md` and `README.en.md` in plain, approachable language centered on `agent-interface` projects — where a chat agent serves as the user interface over a thin layer of allowed database commands — alongside the pyramid of product concepts, architecture, and daily tasks.
+- Added bilingual three-layer instruction diagrams (`docs/images/readme/agent-interface.ru.svg` and `docs/images/readme/agent-interface.en.svg`); generated-project payload behavior is unchanged.
+
 ## 0.11.0 - 2026-12-12
 
 - Made `agent-interface` enabled by default in `scripts/init-project.sh` and added `--without agent-interface` for projects without an AI agent interface, while keeping `--with agent-interface` accepted as an idempotent compatibility flag and preserving backward compatibility for existing `v0.10.0` projects without the module during `scripts/check-workframe-update.sh`.
