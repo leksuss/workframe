@@ -73,7 +73,17 @@ Keep these in English when clearer:
 6. Run blocking checks and review advisory checks declared in `docs/QUALITY.md`.
 7. Reconcile the artifacts this change touched.
 8. Propose archive when complete.
-9. Archive and merge only when explicitly requested.
+9. Close the task when the owner says “Архивируй”. See Archive and Close below.
+
+## Archive and Close
+
+Treat the owner’s standalone “Архивируй” (ignoring case, surrounding whitespace and terminal punctuation) as explicit authorization for the whole local closure. Follow any expressly narrower request. Push, remote branch deletion, and PR creation require separate authorization.
+
+1. Identify the active change, its feature branch, the project’s main branch and any temporary worktree for this task. Ask if the task is ambiguous. Read the applicable verification and reconcile rules, check Git state across the affected worktrees, and pass the readiness gate before archiving.
+2. Sync delta specs, move the change to the UTC-dated OpenSpec archive, and run strict OpenSpec validation and applicable project checks. Commit the archive, synced specs and remaining verified changes belonging to this task. Stage only scoped paths. Preserve existing unrelated changes.
+3. Switch the primary checkout to the project’s main branch, merge the task branch using the project’s merge policy, and verify that the archive commit is an ancestor of the main branch. Resolve safely within task scope or report the blocker.
+4. Inspect tracked, untracked and ignored files before removing a temporary worktree. Remove only a task-owned worktree with no data that needs preserving, using ordinary non-forced removal. Remove the merged local task branch using safe Git deletion. Preserve unrelated worktrees, files and branches. Leave the primary checkout on the main branch.
+5. Report the archive path, commit, integration and cleanup results. If a step is blocked, report what remains and why. On retry, inspect existing state and resume from the first unfinished step without duplicating an archive or commit.
 
 ## Quality Pipeline
 

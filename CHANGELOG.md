@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-15
+
+- Added “Архивируй” as a one-word request to sync and archive the active OpenSpec change, commit it, merge it into the main branch, and safely clean up the local task branch and temporary worktree. Explicitly limited requests retain their scope, and push/PR remain separately authorized.
+
 ## 0.11.1 - 2026-12-14
 
 - Rewrote `README.md` and `README.en.md` in plain, approachable language centered on `agent-interface` projects — where a chat agent serves as the user interface over a thin layer of allowed database commands — alongside the pyramid of product concepts, architecture, and daily tasks.

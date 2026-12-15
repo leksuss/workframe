@@ -41,7 +41,7 @@ Every completed non-trivial Workframe change is a release:
 - move changelog entries from `Unreleased` into a dated release section before proposing archive;
 - after the release commit, create annotated tag `v<VERSION>` on that commit.
 
-Archive directory dates are UTC. When the owner explicitly asks to archive, archive and sync specs, commit the archive result, switch to `main`, merge the feature branch, and leave `main` current. Do not merge, tag, push, or create a PR unless the user's request covers that action. New changes start from current `main`.
+The owner’s standalone “Архивируй” authorizes full local closure of the current OpenSpec change, including the archive commit, merge, and safe removal of the task branch and temporary worktree. Follow `source/canonical-rules/workflow.md` for the closure procedure. Release steps above also apply. An explicitly narrower request controls its own scope. Push and PR require separate authorization. New changes start from current `main`.
 
 ## Git And Change Safety
 

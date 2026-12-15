@@ -10,6 +10,10 @@ Treat a Workframe upgrade as a normal project change.
 
 If the target project uses OpenSpec, create an OpenSpec change inside that project before changing its agent rules, checklists, skills, or workflow docs.
 
+## Local Task Closure
+
+Adopt the updated `AGENTS.md`, `docs/AGENT_WORKFLOW.md`, and installed archive skill together. The owner’s “Архивируй” authorizes a local archive commit, integration into the project’s main branch, and safe cleanup of the task branch and temporary worktree. Keep any project-specific main branch naming or merge policy in `docs/PROJECT_RULES.md`.
+
 ## When To Upgrade
 
 Upgrade when a newer Workframe version contains something the project actually benefits from:

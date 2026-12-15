@@ -89,7 +89,7 @@ Non-trivial tasks run through **OpenSpec**:
 1. **Proposal.** The agent briefly explains what is changing and why, sketches the technical approach (`design.md`), and lists concrete steps (`tasks.md`).
 2. **Apply.** Once you say go, the agent works through the steps in order and keeps the plan updated if you decide to adjust something along the way.
 3. **Verify.** The agent runs automated checks and live scenarios, writes down what happened, and compares the result against the plan.
-4. **Archive.** On your say-so, the completed task moves into the archive and any new product rules are saved into the main specs.
+4. **Archive.** Say “Архивируй” to sync specs, commit the archive, merge into the project’s main branch, and safely remove the task branch and temporary worktree.
 
 Each substantial task gets its own Git branch, `feature/<change-id>`. Tiny typo fixes skip the ceremony. Working OpenSpec notes default to Russian while keeping filenames, commands, and code names in English.
 

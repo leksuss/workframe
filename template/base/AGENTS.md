@@ -37,7 +37,7 @@ If unsure whether a trigger applies, treat it as applicable and load the referen
 - Before creating or switching a branch, state the intended branch and check uncommitted changes. Do not switch if those changes could be affected without asking the owner.
 - On apply or resume, infer the active change only when current `feature/<change-id>` and `openspec/changes/<change-id>/` agree. Otherwise ask which change to continue.
 - Propose archive only after implementation, verification, and reconcile are complete. Do not archive, merge, rebase, tag, push, or create a PR without explicit authorization for that action.
-- Archive directory dates are UTC. After an explicitly requested archive and merge, leave the project's main branch current; start later changes from that branch.
+- The owner’s standalone “Архивируй” authorizes full local closure of the current OpenSpec change, including the archive commit, merge, and safe removal of the task branch and temporary worktree. Read and follow the Archive and Close section of `docs/AGENT_WORKFLOW.md`. Start later changes from the project’s main branch.
 
 ## Safety
 

@@ -13,16 +13,13 @@ Archive a completed change in the experimental workflow.
 
 **Input**: Optionally specify a change name. If omitted, check if it can be inferred from conversation context. If vague or ambiguous you MUST prompt for available changes.
 
+For the owner's standalone “Архивируй”, read and follow Archive and Close in `docs/AGENT_WORKFLOW.md` together with the readiness checks below. Infer the active change when unambiguous. The request authorizes syncing and full local closure without separate confirmation prompts.
+
 **Steps**
 
-1. **If no change name provided, prompt for selection**
+1. **Identify the active change**
 
-   Run `openspec list --json` to get available changes. Use the **AskUserQuestion tool** to let the user select.
-
-   Show only active changes (not already archived).
-   Include the schema used for each change if available.
-
-   **IMPORTANT**: Do NOT guess or auto-select a change. Always let the user choose.
+   When no name is given, infer the current change from the project rules. If ambiguous, run `openspec list --json` and ask the owner to select from active changes.
 
 2. **Check artifact completion status**
 
@@ -33,9 +30,7 @@ Archive a completed change in the experimental workflow.
    - `artifacts`: List of artifacts with their status (`done` or other)
 
    **If any artifacts are not `done`:**
-   - Display warning listing incomplete artifacts
-   - Use **AskUserQuestion tool** to confirm user wants to proceed
-   - Proceed if user confirms
+   - Stop and report the incomplete artifacts. Follow any documented exception policy.
 
 3. **Check task completion status**
 
@@ -72,11 +67,11 @@ Archive a completed change in the experimental workflow.
    - Determine what changes would be applied (adds, modifications, removals, renames)
    - Show a combined summary before prompting
 
-   **Prompt options:**
+   **Prompt options for an expressly limited archive request:**
    - If changes needed: "Sync now (recommended)", "Archive without syncing"
    - If already synced: "Archive now", "Sync anyway", "Cancel"
 
-   If user chooses sync, use Task tool (subagent_type: "general-purpose", prompt: "Use Skill tool to invoke openspec-sync-specs for change '<name>'. Delta spec analysis: <include the analyzed delta spec summary>"). Proceed to archive regardless of choice.
+   For full closure, sync the assessed deltas without prompting. For a limited request, if the user chooses sync, use Task tool (subagent_type: "general-purpose", prompt: "Use Skill tool to invoke openspec-sync-specs for change '<name>'. Delta spec analysis: <include the analyzed delta spec summary>"). Proceed to archive only after any required sync succeeds.
 
 6. **Perform the archive**
 
@@ -95,7 +90,11 @@ Archive a completed change in the experimental workflow.
    mv openspec/changes/<name> openspec/changes/archive/YYYY-MM-DD-<name>
    ```
 
-7. **Display summary**
+7. **Finish local closure**
+
+   For “Архивируй”, follow Archive and Close in `docs/AGENT_WORKFLOW.md`. Verify, commit, integrate and safely clean up before reporting completion. For an expressly limited archive request, follow its scope.
+
+8. **Display summary**
 
    Show archive completion summary including:
    - Change name
@@ -118,10 +117,10 @@ All artifacts complete. All tasks complete.
 ```
 
 **Guardrails**
-- Always prompt for change selection if not provided
+- Infer an unambiguous active change from the project rules. Ask when ambiguous.
 - Use artifact graph (openspec status --json) for completion checking
 - Block archive when task completion or verification/review readiness is not established; owner acceptance only resolves explicitly documented exceptions allowed by project policy
 - Preserve .openspec.yaml when moving to archive (it moves with the directory)
 - Show clear summary of what happened
 - If sync is requested, use openspec-sync-specs approach (agent-driven)
-- If delta specs exist, always run the sync assessment and show the combined summary before prompting
+- If delta specs exist, always assess them. Prompt about sync only for a limited request whose sync preference is unspecified.
