@@ -27,9 +27,7 @@ Workframe MUST классифицировать change как `atomic low-risk`,
 - **AND** evidence независимо перепроверяется и привязывается к финальной tracked revision
 
 ### Requirement: Task completion основан на контракте результата
-Workframe MUST запрещать отмечать неатомарную задачу выполненной, пока её ожидаемый наблюдаемый результат, production surface или ownership path, существенные ограничения и verification method не определены и последний фактически не выполнен. Исключение MUST быть явно принято owner и записано с `skipped` или `unavailable` result.
-
-Утверждение о том, что нечто никогда не происходит, MUST подтверждаться наблюдением — счётчиком, пробой или зафиксированным отсутствием в артефакте — и MUST NOT приниматься на основании рассуждения о потоке управления.
+Workframe MUST запрещать отмечать неатомарную задачу выполненной, пока её ожидаемый результат, production path, ограничения и verification method не определены и метод не выполнен (или owner не принял исключение `skipped`/`unavailable`). Утверждение, что нечто никогда не происходит, MUST подтверждаться наблюдением (счётчиком, пробой, артефактом), а не рассуждением о коде.
 
 #### Scenario: Общий suite зелёный, нужного scenario нет
 - **WHEN** общий test suite проходит, но заявленный task verification scenario в нём отсутствует
@@ -64,11 +62,7 @@ Workframe MUST запрещать отмечать неатомарную зад
 - **AND** optimistic readiness не принимается без evidence
 
 ### Requirement: Adversarial verification защитных границ
-Workframe MUST требовать risk-based negative/adversarial verification, когда change затрагивает credentials/secrets/redaction; authentication/authorization/permissions/allow-lists; network/external adapters; timeouts/cancellation/budgets/resource limits; streaming/bounded payloads; persistent storage/atomic writes/rollback; idempotency/CAS/leases/restart; public API/server/embedding defaults; certified evidence/manifests/digests/revision binding; либо irreversible/externally visible side effects.
-
-Когда решение принимается по данным, которых код не контролирует, Workframe MUST требовать перечисления каждого поля этих данных, которое решение читает, и одного враждебного случая на поле. Список MUST храниться в change artifacts, и полнота adversarial-покрытия MUST оцениваться против него, а не против авторского суждения о применимости.
-
-Для защитной границы Workframe MUST требовать демонстрации того, что каждый adversarial-тест падает при снятом предохранителе, и записи этого факта.
+Workframe MUST требовать risk-based adversarial verification при затрагивании защитных границ: secrets/redaction, auth/allow-lists, network/adapters, timeouts/limits, streaming/bounded payloads, persistence/rollback, idempotency/CAS/leases/restart, public API/defaults, certified evidence и irreversible side effects.
 
 #### Scenario: UI скрывает обход server API
 - **WHEN** UI запрещает действие, но прямой API path может выполнить его
@@ -79,6 +73,9 @@ Workframe MUST требовать risk-based negative/adversarial verification, 
 - **WHEN** change затрагивает одну защитную границу
 - **THEN** design выбирает применимые сценарии из missing/extra fields, headers/permissions/allow-list, body without length, stalled dependency, retry/collision, stale/tampered artifact, optimistic default, partial write/rollback и alternative ownership paths
 - **AND** не требует выполнения неприменимого универсального списка
+
+### Requirement: Исполнимые критерии полноты adversarial-покрытия
+Когда решение читает неконтролируемые данные, Workframe MUST требовать перечислить в change artifacts каждое читаемое поле и дать по одному враждебному случаю на поле. Для защитной границы каждый adversarial-тест MUST быть показан падающим при снятом предохранителе с записью этого факта.
 
 #### Scenario: Перечисление доверяемых полей
 - **WHEN** решение читает `thresholds`, состав корпуса результатов и признак включённого tier из артефакта, который сам же проверяется
@@ -123,11 +120,7 @@ Workframe MUST требовать risk-based negative/adversarial verification, 
 - **AND** называет эквивалентную независимую проверку вместо молчаливого отказа от неё
 
 ### Requirement: Независимый финальный adversarial review
-Перед предложением archive Workframe MUST требовать новый review-pass proposal, design, specs, tasks, final diff и verification results без доверия уже выставленным checkbox. Для high-risk changes review MUST выполняться другой моделью/агентом либо эквивалентным отдельным review context.
-
-Design claim о том, что библиотека, рантайм или платформа гарантируют некоторое поведение, MUST ссылаться на выполненную пробу, когда на этом claim держится решение о безопасности. Рассуждение о задокументированном поведении MUST NOT приниматься как evidence.
-
-Для уровня `release/certification` перечитывание диффа MUST NOT засчитываться как adversarial pass: независимый контекст MUST исполнять код — строить враждебные входы, запускать их и записывать вывод, — а запись MUST называть, что именно было запущено.
+Перед archive Workframe MUST требовать новый review-pass артефактов, final diff и результатов без доверия checkbox (для high-risk — другой моделью/агентом или в отдельном контексте). Гарантия рантайма, на которой держится безопасность, MUST ссылаться на выполненную пробу, а для `release/certification` независимый контекст MUST исполнять враждебные входы и записывать запущенное.
 
 #### Scenario: Final review обнаруживает неподтверждённое утверждение
 - **WHEN** checkbox выставлен, но final diff или evidence не доказывает task claim
@@ -165,16 +158,15 @@ Workframe MUST запрещать объявлять change готовым к ar
 - **AND** change не объявляется ready на его основании
 
 ### Requirement: Форма хранения свидетельств
-Workframe MUST требовать, чтобы свидетельства проверок хранились в VCS как сводка, выбранная по типу данных, а не как сырой вывод. В VCS MUST оставаться: итог проверки (команда, ревизия, счётчики по этапам, exit code, длительность); провалы, включая первый провал, выдержкой, достаточной для диагноза; метрики, на которых основано решение; свидетельство release/certification в минимальном объёме, нужном независимому verifier. Пословный вывод успешных проверок, профили, повторные прогоны и дампы проб MUST храниться вне VCS. Данные продукта и тестов (фикстуры, медиа, сохранённые ответы внешних сервисов) MUST NOT считаться логами для этого правила. Основным критерием MUST быть тип данных, а не размер файла.
-
-Успех MUST записываться положительно; отсутствие записи об ошибке MUST NOT считаться успехом. Сырые выводы MUST лежать в локальном каталоге, игнорируемом VCS, и адресоваться хэшем содержимого; сводка MUST ссылаться на хэш, когда вывод опирается на сырой файл. Сырые выводы change MUST удаляться при reconcile перед archive после того, как итог перенесён в сводку. Сводку SHOULD генерировать инструмент проекта; инструмент, формат и каталог MUST определяться в `docs/QUALITY.md` проекта, а не Workframe.
-
-Глубина свидетельств MUST следовать уровню риска: для tooling и внутренних changes уровня `behavior` MUST быть достаточно сводки «было/стало + полный gate зелёный»; независимый review, пробы снятия защит и привязка к ревизии остаются требованиями `high-risk boundary` и `release/certification`.
+Workframe MUST требовать хранить свидетельства в VCS как сводку по типу данных (а не размеру): итог проверки (команда, ревизия, счётчики, exit code, длительность), выдержки провалов, решающие метрики и минимум certification-свидетельств. Пословный вывод успешных прогонов и дампы проб MUST оставаться вне VCS в игнорируемом каталоге с адресацией по хэшу и удаляться при reconcile.
 
 #### Scenario: Успешный полный gate
 - **WHEN** агент записывает свидетельство прохождения полного gate
 - **THEN** в VCS попадает сводка с командой, ревизией, счётчиками, exit code и длительностью
 - **AND** пословный вывод остаётся вне VCS
+
+### Requirement: Положительная запись и пропорциональность формы свидетельств
+Успех MUST записываться положительно (отсутствие ошибки не считается `passed`). Инструмент генерации сводки, формат и каталог сырых выводов MUST определяться в `docs/QUALITY.md` проекта. Глубина свидетельств MUST следовать уровню риска: для tooling/внутренних `behavior`-changes достаточно сводки «было/стало + зелёный gate».
 
 #### Scenario: Отсутствие ошибки выдаётся за успех
 - **WHEN** сводка не содержит ошибок, но не содержит и положительного итога

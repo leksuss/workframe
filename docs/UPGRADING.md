@@ -20,7 +20,7 @@ Upgrade when a newer Workframe version contains something the project actually b
 
 - better agent safety rules;
 - a smaller always-loaded instruction footprint with detailed procedures routed by trigger;
-- clearer OpenSpec workflow;
+- clearer OpenSpec workflow and subsystem-level capability hygiene in `openspec/config.yaml`;
 - a stack-neutral verification lifecycle that can make the project's existing quality pipeline explicit;
 - a coherence lifecycle for a project that has accumulated drift across many changes;
 - a defined evidence form that keeps raw verification output out of version control;

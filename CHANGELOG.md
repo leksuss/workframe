@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.12.1 - 2026-12-19
+
+- Fixed all 4 failing root specifications in `openspec validate --all --strict`: replaced the leftover `TBD` archive placeholder in `openspec/specs/instruction-budget/spec.md` and split overly long requirements (`>500` characters) in `agent-interface-module`, `contract-driven-verification`, and `project-upgrade-check` without dropping normative behavior.
+- Replaced stale full copies in root `.codex/skills/` with 5 thin discovery adapters (including `coherence-audit`) pointing to `template/modules/agent-skills/.agents/skills/` under root `AGENTS.md`.
+- Removed dangling references to unshipped skills (`openspec-sync-specs` in `openspec-archive-change/SKILL.md` and `openspec-continue-change` in `openspec-apply-change/SKILL.md`), making delta-spec sync provider-neutral with explicit `## Purpose` and strict validation checks.
+- Added a capability-granularity hygiene rule to `openspec/config.yaml`, `template/base/openspec/config.yaml`, `template/base/docs/AGENT_WORKFLOW.md`, and `openspec-propose/SKILL.md`: capabilities model stable product subsystems rather than task names, preferring `Modified Capabilities` over `New Capability`.
+- Hardened `scripts/verify-agent-adapters.sh` (verifying root `.codex/skills/`, rejecting unshipped `openspec-*` references in canonical skills, and adding `--self-test` fixtures) and `scripts/verify-contract-driven-workflow.sh` (scanning `openspec/specs/` for leftover placeholders and running `openspec validate --all --strict`).
+
 ## 0.12.0 - 2026-12-15
 
 - Added “Архивируй” as a one-word request to sync and archive the active OpenSpec change, commit it, merge it into the main branch, and safely clean up the local task branch and temporary worktree. Explicitly limited requests retain their scope, and push/PR remain separately authorized.

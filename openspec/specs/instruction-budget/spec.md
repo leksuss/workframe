@@ -1,7 +1,7 @@
 # instruction-budget Specification
 
 ## Purpose
-TBD - created by archiving change optimize-instruction-budget. Update Purpose after archive.
+Определить измеримый бюджет автоматически загружаемых точек входа (`AGENTS.md`, `CLAUDE.md`) и правило fail-closed маршрутизации подробных процедур в on-demand канонические источники без потери нормативных обязательств.
 ## Requirements
 ### Requirement: Automatically loaded instructions имеют измеримый budget
 

@@ -67,7 +67,7 @@ Keep these in English when clearer:
 
 1. Explore the idea, consult `docs/CONCEPTS.md`, and check `docs/DEBT.md` for open entries in the affected area.
 2. Create an OpenSpec change and matching `feature/<change-id>` branch.
-3. Write proposal, design notes when useful, spec deltas, and tasks.
+3. Write proposal, design notes when useful, spec deltas, and tasks. Model capabilities as stable product subsystems rather than individual change names; prefer `Modified Capabilities` and add a `New Capability` only for a genuinely independent domain of behavior.
 4. Implement only after the user asks to proceed.
 5. Keep OpenSpec artifacts aligned with real decisions.
 6. Run blocking checks and review advisory checks declared in `docs/QUALITY.md`.

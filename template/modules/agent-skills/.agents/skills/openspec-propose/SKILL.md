@@ -109,6 +109,7 @@ After completing all artifacts, summarize:
 - **IMPORTANT**: `context` and `rules` are constraints for YOU, not content for the file
   - Do NOT copy `<context>`, `<rules>`, `<project_context>` blocks into the artifact
   - These guide what you write, but should never appear in the output
+- **Capability granularity**: Capabilities in `openspec/specs/` represent stable product subsystems, not individual task names. Default to `Modified Capabilities` over `New Capability`, creating a `New Capability` only for a genuinely independent domain of behavior. Keep each requirement concise so `openspec validate --all --strict` passes without warnings.
 
 **Task Design Guidelines**
 

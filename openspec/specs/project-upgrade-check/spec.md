@@ -4,7 +4,7 @@
 Определить, как владелец получает доказуемую основу для обновления Workframe в существующем проекте: read-only проверку, которая сравнивает установленный payload с шаблоном пофайлово, вычисляет фактический уровень содержимого вместо доверия маркеру и делает побайтовое равенство канонических файлов условием завершения апгрейда.
 ## Requirements
 ### Requirement: Read-only проверка обновления проекта
-Workframe MUST предоставлять `scripts/check-workframe-update.sh --target <path>` для проверки существующего проекта без изменения файлов target project. Отчёт MUST показывать применённую версию marker, текущий root `VERSION`, modules из marker (или `unknown`), релизные заметки и следующий шаг с project-local OpenSpec change. Отчёт MUST сравнивать установленный payload с шаблоном пофайлово — весь `template/base` и payload установленных modules — и печатать для каждого файла `equal`, `differs` или `missing`. Файлы, которые проект обязан вести сам, включая файл правил проекта, MUST выводиться отдельной секцией, где расхождение является ожидаемым состоянием.
+Workframe MUST предоставлять `scripts/check-workframe-update.sh --target <path>`, который не изменяет target project, выводит версию marker, root `VERSION`, modules, релизные заметки и пофайловое сравнение `template/base` и установленных modules (`equal`, `differs`, `missing`). Project-local файлы (включая `docs/PROJECT_RULES.md`) MUST выводиться отдельно.
 
 #### Scenario: Проект отстаёт от Workframe
 - **WHEN** владелец запускает проверку для проекта, чей marker содержит более раннюю версию

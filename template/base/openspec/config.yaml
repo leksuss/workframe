@@ -9,12 +9,14 @@ rules:
   proposal:
     - Write proposal text in Russian by default.
     - Keep capability identifiers in English kebab-case.
+    - Capabilities model stable product subsystems, not individual task or change names; prefer Modified Capabilities over New Capability, creating a New Capability only for a genuinely independent domain of behavior.
   design:
     - Write design text in Russian by default.
     - Keep code-facing names, commands, paths, and framework terms in English where clearer.
   specs:
     - Write requirements and scenarios in Russian by default.
     - Keep normative OpenSpec keywords such as SHALL/MUST only if the surrounding style requires them; otherwise use clear Russian equivalents.
+    - Keep requirements concise (under 500 characters each) and split multi-behavior requirements into focused ones so `openspec validate --all --strict` passes without warnings.
   tasks:
     - Write task descriptions in Russian by default.
     - Keep checkbox numbering and command/path identifiers unchanged.

@@ -45,6 +45,36 @@ probe_evidence_form_file() {
   require_phrase "$1" "addressed by content hash"
 }
 
+probe_spec_placeholders() {
+  local file="$1"
+  # Ignore backtick-quoted token mentions (e.g. specs describing the placeholder check itself),
+  # while rejecting unquoted leftover placeholders in spec prose or Purpose sections.
+  if sed -E 's/`[^`]*`//g' "$file" | grep -nE '\b(TBD|TODO|FIXME)\b|Update Purpose after archive' >/dev/null 2>&1; then
+    echo "Placeholder found in spec $file:" >&2
+    sed -E 's/`[^`]*`//g' "$file" | grep -nE '\b(TBD|TODO|FIXME)\b|Update Purpose after archive' >&2
+    return 1
+  fi
+}
+
+find_openspec_bin() {
+  if command -v openspec >/dev/null 2>&1; then
+    command -v openspec
+    return 0
+  fi
+  local candidate
+  candidate="$(ls -1t "$HOME"/.npm/_npx/*/node_modules/.bin/openspec 2>/dev/null | head -n 1 || true)"
+  if [[ -n "$candidate" && -x "$candidate" ]]; then
+    printf '%s\n' "$candidate"
+    return 0
+  fi
+  return 1
+}
+
+if [[ "${1:-}" == "--probe-spec-placeholders" ]]; then
+  probe_spec_placeholders "${2:-}"
+  exit
+fi
+
 if [[ "${1:-}" == "--probe-evidence-form" ]]; then
   probe_evidence_form_file "${2:-}"
   exit
@@ -114,6 +144,18 @@ if [[ "${1:-}" == "--self-test" ]]; then
     fi
   done
   echo "Negative method fixtures rejected."
+
+  bad_spec="$TEMP_ROOT/bad-spec.md"
+  printf '# example Specification\n\n## Purpose\nTBD - created by archiving change example. Update Purpose after archive.\n' > "$bad_spec"
+  if "$0" --probe-spec-placeholders "$bad_spec" >/dev/null 2>&1; then
+    echo "Placeholder spec fixture unexpectedly passed." >&2
+    exit 1
+  fi
+  quoted_spec="$TEMP_ROOT/quoted-spec.md"
+  printf '# example Specification\n\n## Purpose\nReject leftover `TBD` and `Update Purpose after archive` markers.\n' > "$quoted_spec"
+  "$0" --probe-spec-placeholders "$quoted_spec" >/dev/null
+  echo "Negative spec-placeholder fixture rejected."
+  "$WORKFRAME_ROOT/scripts/verify-agent-adapters.sh" --self-test
   exit
 fi
 
@@ -185,6 +227,17 @@ require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/ope
 
 "$WORKFRAME_ROOT/scripts/verify-agent-adapters.sh" >/dev/null
 "$WORKFRAME_ROOT/scripts/verify-instruction-budget.sh" >/dev/null
+
+# Verify all root OpenSpec specs are free of leftover archive placeholders and
+# pass strict OpenSpec validation.
+for spec_file in "$WORKFRAME_ROOT"/openspec/specs/*/spec.md; do
+  probe_spec_placeholders "$spec_file"
+done
+openspec_bin="$(find_openspec_bin)" || {
+  echo "openspec CLI not found in PATH or npx cache; cannot verify strict OpenSpec validation." >&2
+  exit 1
+}
+(cd "$WORKFRAME_ROOT" && "$openspec_bin" validate --all --strict >/dev/null)
 
 # Fresh installation must deliver the universal skill plus thin client adapters,
 # every addressed checklist used by the contract, and agent-interface by default.

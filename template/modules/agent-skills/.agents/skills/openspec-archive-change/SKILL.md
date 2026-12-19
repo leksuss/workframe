@@ -71,7 +71,7 @@ For the owner's standalone “Архивируй”, read and follow Archive and
    - If changes needed: "Sync now (recommended)", "Archive without syncing"
    - If already synced: "Archive now", "Sync anyway", "Cancel"
 
-   For full closure, sync the assessed deltas without prompting. For a limited request, if the user chooses sync, use Task tool (subagent_type: "general-purpose", prompt: "Use Skill tool to invoke openspec-sync-specs for change '<name>'. Delta spec analysis: <include the analyzed delta spec summary>"). Proceed to archive only after any required sync succeeds.
+   For full closure, sync the assessed deltas directly into `openspec/specs/<capability>/spec.md` without prompting. For a limited request, if the user chooses sync, apply the assessed `ADDED`/`MODIFIED`/`REMOVED`/`RENAMED` deltas directly to each matching main spec (when creating a new capability spec, write a real `## Purpose` instead of leaving a `TBD` placeholder), then run `openspec validate --all --strict`. Proceed to archive only after any required sync and strict validation succeed.
 
 6. **Perform the archive**
 
@@ -122,5 +122,5 @@ All artifacts complete. All tasks complete.
 - Block archive when task completion or verification/review readiness is not established; owner acceptance only resolves explicitly documented exceptions allowed by project policy
 - Preserve .openspec.yaml when moving to archive (it moves with the directory)
 - Show clear summary of what happened
-- If sync is requested, use openspec-sync-specs approach (agent-driven)
+- If sync is requested, apply delta specs directly to `openspec/specs/` (with no leftover `TBD` placeholders) and verify with `openspec validate --all --strict`
 - If delta specs exist, always assess them. Prompt about sync only for a limited request whose sync preference is unspecified.
