@@ -45,18 +45,12 @@ For the owner's standalone “Архивируй”, read and follow Archive and
 
 4. **Check verification and review readiness**
 
-   Read the change's proposal, design, specs, tasks, verification records, and project release-readiness checklist. Do not infer readiness from checkboxes. Stop archive when any of these applies:
-   - a completed non-atomic task has no declared verification result for its production ownership path and exact expected outcome;
+   Read the change's proposal, design, specs, tasks, verification records, and `docs/checklists/release-readiness.md` (plus `docs/checklists/high-risk-verification.md` for `high-risk boundary` or `release/certification` work). Do not infer readiness from checkboxes. Stop archive when any of these applies:
+   - a completed non-atomic task lacks a declared verification result for its production ownership path and exact expected outcome;
    - a blocking result is `failed`, or is `skipped`/`unavailable` without a documented owner decision;
-   - a spec/code divergence is unregistered;
-   - a changed protective boundary lacks applicable negative/adversarial evidence, including relevant facade/API bypass or alternative ownership paths;
-   - persisted certification evidence cannot be re-opened by an independent verifier;
-   - final release/certification evidence does not name the current exact tracked revision, or a later tracked commit made it stale;
-   - unfinished depth items have not moved to `docs/DEBT.md`;
-   - residual risks, unstable results, or exceptions are hidden from the final record;
-   - the fresh final adversarial review was not recorded, including its independent context for high-risk work, or that context only re-read the diff on `release/certification` work instead of executing hostile inputs and naming what was run.
-
-   A runner's inline assertions do not satisfy independent certification. A successful rerun does not erase a previously failed blocking gate; require isolated diagnosis and a later full-gate pass.
+   - a spec/code divergence is unregistered or a current-change regression is unfixed without explicit owner deferral;
+   - any applicable gate in `docs/checklists/high-risk-verification.md` (adversarial coverage, independent verifier, revision binding, or independent adversarial review) is unsatisfied;
+   - unfinished depth items have not moved to `docs/DEBT.md`, or residual risks/exceptions are hidden from the final record.
 
 5. **Assess delta spec sync state**
 

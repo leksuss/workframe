@@ -116,7 +116,7 @@ Use verification levels in proportion to the project:
 - full or release checks for the integrated project;
 - periodic audits for broad, slow, or heuristic advisory analysis.
 
-Small projects may combine levels. Legacy projects may adopt baselines or changed-scope enforcement. Polyglot repositories may need per-surface commands and an aggregate entry point. Generated, vendored, temporary, environment-dependent, slow, or flaky checks require explicit handling in `docs/QUALITY.md`.
+Small projects may combine levels. Legacy projects may adopt baselines or changed-scope enforcement. Polyglot repositories may need per-surface commands and an aggregate entry point. Generated, vendored, temporary, environment-dependent, slow, or flaky checks require explicit handling in `docs/QUALITY.md`. When a project selects a heuristic architecture analyzer such as Archscope, start with advisory triage after each OpenSpec implementation plus a periodic full-repository audit; prefer its full Markdown report over narrower interchange artifacts.
 
 ## Task Design And Handoffs
 
@@ -149,22 +149,16 @@ requirement → production ownership path → positive verification
 → independent review → archive decision
 ```
 
-Scale it to the highest risk:
+Classify the change by its highest-risk affected surface:
 
-- `atomic low-risk`: record an obvious change → result → check link; no separate matrix;
-- `behavior`: trace each changed requirement or scenario to its production path, evidence, and result;
-- `high-risk boundary`: make traceability explicit, cover applicable bypass and alternative ownership paths, and use an independent final review context;
-- `release/certification`: also re-verify persisted evidence independently and bind final evidence to the exact tracked revision or equivalent identity.
+- `atomic low-risk`: record an obvious change → result → check link; no separate traceability table;
+- `behavior`: trace each changed requirement or scenario to its production path, evidence, and result (`requirement/scenario | production implementation/ownership path | test/check/evidence | passed/failed/skipped/unavailable`); verify the exact required outcome on the real production path;
+- `high-risk boundary`: read and apply `docs/checklists/high-risk-verification.md` in full — explicit traceability across bypass and alternative ownership paths, countable adversarial methods, and an isolated final review context;
+- `release/certification`: read and apply `docs/checklists/high-risk-verification.md` in full — also independently re-verify persisted evidence, bind final evidence to the exact tracked revision, and execute hostile inputs during independent review.
 
-For behavior and higher levels, record `requirement/scenario | production implementation/ownership path | test/check/evidence | passed/failed/skipped/unavailable` in the change artifacts, in the form described in `Evidence Form` below. Missing implementation, missing evidence, evidence for a different outcome, or coverage limited to a UI/facade when a direct public/server/default path exists means the contract is incomplete. A claim that something never happens requires an observation — a counter, a probe, a recorded absence in an artifact — not reasoning about control flow.
+**Protective-boundary triggers (fail closed → load `docs/checklists/high-risk-verification.md`):** credentials/secrets/redaction; authentication/authorization/permissions/allow-lists; network/external adapters; timeouts/cancellation/budgets/resource limits; streaming/bounded payloads; persistence/atomic writes/rollback; idempotency/CAS/leases/restart; public API/server/embedding defaults; certified evidence/manifests/digests/revision binding; and irreversible or externally visible side effects.
 
-Protective boundaries include credentials/secrets/redaction; authentication/authorization/permissions/allow-lists; network/external adapters; timeouts/cancellation/budgets/resource limits; streaming/bounded payloads; persistence/atomic writes/rollback; idempotency/CAS/leases/restart; public API/server/embedding defaults; certified evidence/manifests/digests/revision binding; and irreversible or externally visible side effects. Choose negative scenarios from the actual risk rather than running every possible check. When a decision reads data the code does not control, list every field of that data the decision reads and produce one hostile case per field. That list belongs in the change artifacts; adversarial coverage is judged against it, not against the author's sense of completeness. For a protective boundary, show each adversarial test failing with its guard removed, and record that it did.
-
-When certification artifacts exist, the verifier must re-open saved evidence and check applicable schema/version, provenance, revision/identity, digest, scope/tier, consistency, sensitive fields, tampering/staleness, and fail-closed behavior. Runner inline assertions do not make the runner independent. If a separate verifier is disproportionate, design explains why and names the independent check used instead.
-
-Before archive, re-read proposal, design, specs, tasks, final diff, and results without trusting checkboxes. Look for wrong-outcome tests, unreachable doubles, optimistic defaults, bypasses, unbounded operations, runner/verifier conflation, and stale evidence. A design claim that a library, runtime, or platform guarantees X, when a safety decision rests on it, must cite an executed probe; reasoning about documented behavior is not evidence. High-risk work uses another agent/model or an equivalent isolated review context and records the method. A re-reading of the diff is not an adversarial pass. For `release/certification` work the independent context executes code — builds hostile inputs, runs them, records their output — and the record names what was run.
-
-A tracked commit after final evidence makes that evidence stale. If a blocking check fails and one rerun passes, retain the first failure, diagnose it in isolation, then repeat the full blocking gate. Fix or explicitly classify confirmed flakiness under `docs/QUALITY.md`.
+For any level: missing implementation, missing evidence, or evidence proving a different outcome means the contract is incomplete. A claim that something never happens requires an observation — a counter, a probe, or a recorded absence in an artifact — not reasoning about control flow. If a blocking check fails and a rerun passes, retain the first failure, diagnose it in isolation, then repeat the full blocking gate. Fix or explicitly classify confirmed flakiness under `docs/QUALITY.md`. Before archive, re-read proposal, design, specs, tasks, final diff, and results without trusting checkboxes.
 
 ### Evidence Form
 

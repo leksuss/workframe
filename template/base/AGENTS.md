@@ -14,6 +14,7 @@ Use this file as the always-loaded rules for AI agents working in this repositor
 Read each named file in full before the listed work; a path here is a mandatory routing rule, not optional background reading.
 
 - Before proposing, planning, implementing, reviewing, or resuming a non-trivial change, read `docs/AGENT_WORKFLOW.md`, `docs/CONCEPTS.md`, `docs/PROJECT_RULES.md`, `docs/QUALITY.md`, and `docs/checklists/feature-change.md`. Check `docs/DEBT.md` and offer open entries in the affected area.
+- Before designing, verifying, or reviewing a `high-risk boundary` or `release/certification` change (any protective boundary listed in `docs/AGENT_WORKFLOW.md`), read `docs/checklists/high-risk-verification.md` in full.
 - Before declaring a change complete or proposing archive, read `docs/checklists/release-readiness.md` and perform its reconcile and evidence checks.
 - Before a full repository audit, read `docs/checklists/coherence-audit.md`. Start such an audit only when the owner asks or accepts a proposal.
 - Before design, interaction, or frontend work, read `docs/checklists/design-change.md`; if installed, also read `docs/checklists/frontend-quality.md` before handoff.

@@ -34,9 +34,11 @@ probe_root() {
   local file="$1"
   require_budget "$file" "$MAX_ROOT_BYTES"
   require_phrase "$file" "Load Detailed Rules Only At Their Trigger"
-  require_phrase "$file" "source/canonical-rules/workflow.md"
-  require_phrase "$file" "source/canonical-rules/verification.md"
-  require_phrase "$file" "source/canonical-rules/coherence.md"
+  require_phrase "$file" "template/base/docs/AGENT_WORKFLOW.md"
+  require_phrase "$file" "template/base/docs/checklists/feature-change.md"
+  require_phrase "$file" "template/base/docs/checklists/high-risk-verification.md"
+  require_phrase "$file" "template/base/docs/checklists/release-readiness.md"
+  require_phrase "$file" "template/base/docs/checklists/coherence-audit.md"
   require_phrase "$file" "Read each named file in full before the listed work"
   require_phrase "$file" "If unsure whether a trigger applies, treat it as applicable"
 }
@@ -48,6 +50,7 @@ probe_payload() {
   require_phrase "$file" "docs/AGENT_WORKFLOW.md"
   require_phrase "$file" "docs/QUALITY.md"
   require_phrase "$file" "docs/checklists/feature-change.md"
+  require_phrase "$file" "docs/checklists/high-risk-verification.md"
   require_phrase "$file" "docs/checklists/release-readiness.md"
   require_phrase "$file" "docs/checklists/coherence-audit.md"
   require_phrase "$file" "docs/checklists/design-change.md"
@@ -102,6 +105,13 @@ case "${1:-}" in
       exit 1
     fi
 
+    sed 's#docs/checklists/high-risk-verification.md#docs/checklists/missing.md#g' \
+      "$WORKFRAME_ROOT/template/base/AGENTS.md" > "$temp_root/missing-high-risk.md"
+    if "$0" --probe-payload "$temp_root/missing-high-risk.md" >/dev/null 2>&1; then
+      echo "Missing high-risk address fixture unexpectedly passed." >&2
+      exit 1
+    fi
+
     echo "Instruction-budget hostile fixtures rejected."
     exit
     ;;
@@ -121,11 +131,16 @@ probe_root "$root_entry"
 probe_payload "$payload_entry"
 probe_claude "$claude_entry"
 
-root_on_demand=("$WORKFRAME_ROOT"/source/canonical-rules/*.md)
-payload_on_demand=(
+behavior_on_demand=(
   "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md"
   "$WORKFRAME_ROOT/template/base/docs/QUALITY.md"
-  "$WORKFRAME_ROOT"/template/base/docs/checklists/*.md
+  "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md"
+)
+specialized_on_demand=(
+  "$WORKFRAME_ROOT/template/base/docs/checklists/high-risk-verification.md"
+  "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md"
+  "$WORKFRAME_ROOT/template/base/docs/checklists/coherence-audit.md"
+  "$WORKFRAME_ROOT/template/base/docs/checklists/design-change.md"
 )
 canonical_skills=("$WORKFRAME_ROOT"/template/modules/agent-skills/.agents/skills/*/SKILL.md)
 
@@ -134,7 +149,7 @@ printf '  root AGENTS.md: %s / %s\n' "$(bytes "$root_entry")" "$MAX_ROOT_BYTES"
 printf '  payload AGENTS.md: %s / %s\n' "$(bytes "$payload_entry")" "$MAX_PAYLOAD_BYTES"
 printf '  payload CLAUDE.md: %s / %s\n' "$(bytes "$claude_entry")" "$MAX_CLAUDE_BYTES"
 printf 'On-demand corpora (reported, not charged to every request):\n'
-printf '  root canonical rules: %s\n' "$(sum_bytes "${root_on_demand[@]}")"
-printf '  payload workflow/quality/checklists: %s\n' "$(sum_bytes "${payload_on_demand[@]}")"
+printf '  behavior workflow/quality/feature-checklist: %s\n' "$(sum_bytes "${behavior_on_demand[@]}")"
+printf '  specialized checklists (high-risk/release/audit/design): %s\n' "$(sum_bytes "${specialized_on_demand[@]}")"
 printf '  canonical workflow skills: %s\n' "$(sum_bytes "${canonical_skills[@]}")"
 echo "Instruction budget verified."

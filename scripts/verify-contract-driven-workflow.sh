@@ -13,14 +13,16 @@ require_phrase() {
 }
 
 probe_root_address() {
-  require_phrase "$1" "source/canonical-rules/verification.md"
-  require_phrase "$1" "Before designing non-atomic tasks"
+  require_phrase "$1" "template/base/docs/AGENT_WORKFLOW.md"
+  require_phrase "$1" "template/base/docs/checklists/high-risk-verification.md"
+  require_phrase "$1" "Before proposing, planning, implementing, or resuming"
 }
 
 probe_payload_address() {
   require_phrase "$1" "docs/AGENT_WORKFLOW.md"
   require_phrase "$1" "docs/QUALITY.md"
   require_phrase "$1" "docs/checklists/feature-change.md"
+  require_phrase "$1" "docs/checklists/high-risk-verification.md"
 }
 
 # The executable-evidence methods, probed by the clause that carries their
@@ -108,7 +110,7 @@ trap cleanup EXIT
 
 if [[ "${1:-}" == "--self-test" ]]; then
   mutated="$TEMP_ROOT/root-address.md"
-  sed 's#source/canonical-rules/verification.md#source/canonical-rules/missing.md#g' "$WORKFRAME_ROOT/AGENTS.md" > "$mutated"
+  sed 's#template/base/docs/checklists/high-risk-verification.md#template/base/docs/checklists/missing.md#g' "$WORKFRAME_ROOT/AGENTS.md" > "$mutated"
   if "$0" --probe-root-address "$mutated" >/dev/null 2>&1; then
     echo "Missing root verification address unexpectedly passed." >&2
     exit 1
@@ -124,19 +126,21 @@ if [[ "${1:-}" == "--self-test" ]]; then
 
   # Each method probe must reject the removal of its own clause. A probe that
   # survives its own mutation certifies nothing.
+  high_risk_doc="$WORKFRAME_ROOT/template/base/docs/checklists/high-risk-verification.md"
+  workflow_doc="$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md"
   method_mutations=(
-    "$WORKFRAME_ROOT/source/canonical-rules/verification.md|--probe-methods|one hostile case per field|one plausible case"
-    "$WORKFRAME_ROOT/source/canonical-rules/verification.md|--probe-methods|must cite an executed probe|is accepted from documented behavior"
-    "$WORKFRAME_ROOT/source/canonical-rules/verification.md|--probe-methods|not an adversarial pass|an adversarial pass"
-    "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md|--probe-execution-methods|not reasoning about control flow|accepted from control-flow reasoning"
-    "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md|--probe-execution-methods|failing with its guard removed|passing with its guard removed"
-    "$WORKFRAME_ROOT/source/canonical-rules/verification.md|--probe-evidence-form|by the kind of data, not by file size|by file size"
-    "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md|--probe-evidence-form|is not an observation of success|is enough to report success"
-    "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md|--probe-evidence-form|addressed by content hash|committed alongside the summary"
+    "$high_risk_doc|--probe-methods|one hostile case per field|one plausible case"
+    "$high_risk_doc|--probe-methods|must cite an executed probe|is accepted from documented behavior"
+    "$high_risk_doc|--probe-methods|not an adversarial pass|an adversarial pass"
+    "$high_risk_doc|--probe-execution-methods|not reasoning about control flow|accepted from control-flow reasoning"
+    "$high_risk_doc|--probe-execution-methods|failing with its guard removed|passing with its guard removed"
+    "$workflow_doc|--probe-evidence-form|by the kind of data, not by file size|by file size"
+    "$workflow_doc|--probe-evidence-form|is not an observation of success|is enough to report success"
+    "$workflow_doc|--probe-evidence-form|addressed by content hash|committed alongside the summary"
   )
   for mutation in "${method_mutations[@]}"; do
     IFS='|' read -r source probe phrase replacement <<< "$mutation"
-    mutated="$TEMP_ROOT/AGENTS-method.md"
+    mutated="$TEMP_ROOT/method-fixture.md"
     sed "s/$phrase/$replacement/g" "$source" > "$mutated"
     if "$0" "$probe" "$mutated" >/dev/null 2>&1; then
       echo "Method mutation unexpectedly passed probing: $phrase" >&2
@@ -164,66 +168,61 @@ if [[ $# -gt 0 ]]; then
   exit 1
 fi
 
-# Contract presence and acceptance-scenario vocabulary. These checks prove that
-# the shipped surfaces carry the agreed gates; they do not replace semantic review.
+# Verify duplicate source/canonical-rules layer does not return.
+if [[ -d "$WORKFRAME_ROOT/source/canonical-rules" ]]; then
+  echo "Unexpected duplicate layer source/canonical-rules/ exists." >&2
+  exit 1
+fi
+
+# Contract presence, single canonical home for high-risk methods, and mandatory routing.
+high_risk_doc="$WORKFRAME_ROOT/template/base/docs/checklists/high-risk-verification.md"
+workflow_doc="$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md"
+
 probe_root_address "$WORKFRAME_ROOT/AGENTS.md"
 probe_payload_address "$WORKFRAME_ROOT/template/base/AGENTS.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/feature-change.md"
+require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/high-risk-verification.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/release-readiness.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/coherence-audit.md"
 require_phrase "$WORKFRAME_ROOT/template/base/AGENTS.md" "docs/checklists/agent-interface.md"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md" "requirement → production ownership path"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/QUALITY.md" "release/certification"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "required loopback"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "exact required outcome"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "direct API bypass"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "after full materialization"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "public defaults fail closed"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "independent verifier"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "capability allow-list"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "stalled dependency"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "exact tracked revision"
-require_phrase "$WORKFRAME_ROOT/source/canonical-rules/verification.md" "does not erase the first failure"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "real production ownership path"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" "no tracked commit followed that evidence"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/coherence-audit.md" "Requirement traceability reaches the real production ownership path"
-require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-propose/SKILL.md" "Build the verification contract"
-require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-apply-change/SKILL.md" "Verify contract traceability"
-require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-archive-change/SKILL.md" "Check verification and review readiness"
 
-# Executable-evidence methods, per surface. Each phrase turns a judgment about
-# completeness into something a reviewer can count without knowing the system.
-for surface in \
-  "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md" \
-  "$WORKFRAME_ROOT/source/canonical-rules/verification.md"; do
-  probe_methods_file "$surface"
-done
-for surface in \
-  "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md" \
-  "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" \
-  "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" \
-  "$WORKFRAME_ROOT/source/canonical-rules/verification.md"; do
-  probe_execution_methods_file "$surface"
-done
-for surface in \
-  "$WORKFRAME_ROOT/template/base/docs/AGENT_WORKFLOW.md" \
-  "$WORKFRAME_ROOT/source/canonical-rules/verification.md"; do
-  probe_evidence_form_file "$surface"
-done
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "Evidence Form"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" "Evidence Form"
+require_phrase "$workflow_doc" "requirement → production ownership path"
+require_phrase "$workflow_doc" "docs/checklists/high-risk-verification.md"
+require_phrase "$workflow_doc" "not reasoning about control flow"
+probe_evidence_form_file "$workflow_doc"
+
+require_phrase "$WORKFRAME_ROOT/template/base/docs/QUALITY.md" "release/certification"
 require_phrase "$WORKFRAME_ROOT/template/base/docs/QUALITY.md" "Raw-output directory"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "one hostile case per field"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "not an adversarial pass"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" "one hostile case per field"
-require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" "not an adversarial pass"
-apply_skill="$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-apply-change/SKILL.md"
-require_phrase "$apply_skill" "not reasoning about control flow"
-require_phrase "$apply_skill" "failing with its guard removed"
-require_phrase "$apply_skill" "must cite an executed probe"
-require_phrase "$apply_skill" "not an adversarial pass"
-require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-propose/SKILL.md" "one hostile case per field"
-require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-archive-change/SKILL.md" "instead of executing hostile inputs and naming what was run"
+
+# High-risk and certification methods live in one canonical checklist.
+probe_methods_file "$high_risk_doc"
+probe_execution_methods_file "$high_risk_doc"
+require_phrase "$high_risk_doc" "required loopback"
+require_phrase "$high_risk_doc" "exact required outcome"
+require_phrase "$high_risk_doc" "direct API bypass"
+require_phrase "$high_risk_doc" "after full materialization"
+require_phrase "$high_risk_doc" "public defaults fail closed"
+require_phrase "$high_risk_doc" "independent verifier"
+require_phrase "$high_risk_doc" "capability allow-list"
+require_phrase "$high_risk_doc" "stalled dependency"
+require_phrase "$high_risk_doc" "exact tracked revision"
+require_phrase "$high_risk_doc" "no tracked commit followed that evidence"
+require_phrase "$high_risk_doc" "does not erase the first failure"
+
+# Other checklists and canonical skills enforce gates and route to high-risk-verification.md.
+require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "real production ownership path"
+require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "Evidence Form"
+require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/feature-change.md" "docs/checklists/high-risk-verification.md"
+require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" "Evidence Form"
+require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/release-readiness.md" "docs/checklists/high-risk-verification.md"
+require_phrase "$WORKFRAME_ROOT/template/base/docs/checklists/coherence-audit.md" "Requirement traceability reaches the real production ownership path"
+
+require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-propose/SKILL.md" "Build the verification contract"
+require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-propose/SKILL.md" "docs/checklists/high-risk-verification.md"
+require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-apply-change/SKILL.md" "Verify contract traceability"
+require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-apply-change/SKILL.md" "docs/checklists/high-risk-verification.md"
+require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-archive-change/SKILL.md" "Check verification and review readiness"
+require_phrase "$WORKFRAME_ROOT/template/modules/agent-skills/.agents/skills/openspec-archive-change/SKILL.md" "docs/checklists/high-risk-verification.md"
 
 "$WORKFRAME_ROOT/scripts/verify-agent-adapters.sh" >/dev/null
 "$WORKFRAME_ROOT/scripts/verify-instruction-budget.sh" >/dev/null
@@ -247,7 +246,8 @@ mkdir -p "$fresh_target"
 probe_payload_address "$fresh_target/AGENTS.md"
 require_phrase "$fresh_target/docs/AGENT_WORKFLOW.md" "requirement → production ownership path"
 require_phrase "$fresh_target/.agents/skills/openspec-apply-change/SKILL.md" "Verify contract traceability"
-probe_methods_file "$fresh_target/docs/AGENT_WORKFLOW.md"
+probe_methods_file "$fresh_target/docs/checklists/high-risk-verification.md"
+probe_execution_methods_file "$fresh_target/docs/checklists/high-risk-verification.md"
 probe_evidence_form_file "$fresh_target/docs/AGENT_WORKFLOW.md"
 for client in .codex .claude .qwen; do
   require_phrase "$fresh_target/$client/skills/openspec-apply-change/SKILL.md" ".agents/skills/openspec-apply-change/SKILL.md"

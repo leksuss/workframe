@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.13.0 - 2026-12-19
+
+- Eliminated the duplicate `source/canonical-rules/` layer: `template/base/docs/` (`AGENT_WORKFLOW.md` and `checklists/`) is now the single neutral canonical source referenced by both generated projects and root `AGENTS.md` (with `source/adapters/` preserved for AI-client setup notes).
+- Split heavy `high-risk boundary` and `release/certification` procedures into a dedicated trigger-loaded checklist `template/base/docs/checklists/high-risk-verification.md` while keeping the 4 risk tiers and 10 protective-boundary triggers fail-closed in `AGENT_WORKFLOW.md` and `AGENTS.md`, and deduplicated repeated checklist prose from `feature-change.md`, `release-readiness.md`, and canonical `SKILL.md` files.
+- Consolidated Workframe's 13 chronological root `openspec/specs/` directories into 7 subsystem specifications (`workframe-governance`, `change-workflow`, `verification-contract`, `coherence-lifecycle`, `payload-and-upgrades`, `multi-agent-workflow-adapters`, `agent-interface-module`).
+- Updated `scripts/verify-instruction-budget.sh` to report `behavior` vs `high-risk/release/audit/design` on-demand corpora separately, and updated `scripts/verify-contract-driven-workflow.sh` to enforce single-home canonical probes and reject any return of `source/canonical-rules/`.
+
 ## 0.12.1 - 2026-12-19
 
 - Fixed all 4 failing root specifications in `openspec validate --all --strict`: replaced the leftover `TBD` archive placeholder in `openspec/specs/instruction-budget/spec.md` and split overly long requirements (`>500` characters) in `agent-interface-module`, `contract-driven-verification`, and `project-upgrade-check` without dropping normative behavior.

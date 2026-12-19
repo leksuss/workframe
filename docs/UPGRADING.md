@@ -14,6 +14,10 @@ If the target project uses OpenSpec, create an OpenSpec change inside that proje
 
 Adopt the updated `AGENTS.md`, `docs/AGENT_WORKFLOW.md`, and installed archive skill together. The owner’s “Архивируй” authorizes a local archive commit, integration into the project’s main branch, and safe cleanup of the task branch and temporary worktree. Keep any project-specific main branch naming or merge policy in `docs/PROJECT_RULES.md`.
 
+## High-Risk Verification Checklist (0.13.0+)
+
+Version `0.13.0` moves heavy `high-risk boundary` and `release/certification` procedures into `docs/checklists/high-risk-verification.md` (loaded on demand when any of the 10 protective boundaries applies) and removes duplicated checklist prose from `AGENT_WORKFLOW.md`, `feature-change.md`, `release-readiness.md`, and `.agents/skills/`. During upgrade, copy all updated canonical files whole — including the new `docs/checklists/high-risk-verification.md` — while preserving project-owned documents (`docs/CONCEPTS.md`, `docs/QUALITY.md`, `docs/DEBT.md`, `docs/PROJECT_RULES.md`).
+
 ## When To Upgrade
 
 Upgrade when a newer Workframe version contains something the project actually benefits from:

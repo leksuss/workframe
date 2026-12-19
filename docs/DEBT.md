@@ -2,7 +2,7 @@
 
 Durable record of Workframe's own `semantic` and `structural` findings, plus deferred work that outlived the change that discovered it.
 
-The rules for filling and spending this register are in root `AGENTS.md`, section `Documentation And Payload Boundary`. The neutral source is `source/canonical-rules/coherence.md`. This file is the register itself.
+The rules for filling and spending this register are in root `AGENTS.md`, section `Documentation And Payload Boundary`. The neutral source is `template/base/docs/AGENT_WORKFLOW.md` (`Coherence`). This file is the register itself.
 
 This register covers the Workframe repository. Projects generated from Workframe keep their own `docs/DEBT.md`, shipped from `template/base/docs/DEBT.md`.
 

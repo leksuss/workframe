@@ -234,7 +234,7 @@ It prints your current version, the latest template version, what changed, and w
 | --- | --- |
 | `template/base/` | Core rule files copied into every new project |
 | `template/modules/` | Default modules (`agent-skills`, `agent-interface`) and optional add-ons (`design-pencil`, `frontend-quality`) |
-| `source/` | Shared source rules and setup notes for different AI clients |
+| `source/` | Setup and adapter notes for different AI clients (`source/adapters/`) |
 | `examples/` | Sample adaptation notes for common project types (not copied automatically) |
 | `scripts/` | Scripts to initialize a project, check upgrades, and verify Workframe itself |
 | `docs/` | Workframe's own docs, upgrade guide, and README diagrams |
